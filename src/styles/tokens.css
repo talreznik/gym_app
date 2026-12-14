@@ -1,0 +1,164 @@
+/*
+  Design tokens.
+  One ink colour carries the shell. The ink is chosen in settings (data-ink on <html>),
+  the theme follows the phone unless set (data-theme on <html>).
+*/
+
+:root {
+  /* Ink: cypress green is the default */
+  --ink-h: 168;
+  --ink-c: 0.085;
+  --ink-l: 0.46;
+  --ink-l-dark: 0.76;
+
+  --font-ui: 'Rubik Variable', -apple-system, 'Segoe UI', system-ui, sans-serif;
+  --font-stamp: 'Frank Ruhl Libre Variable', 'Frank Ruhl Libre', Georgia, serif;
+
+  --fs-xs: 0.8125rem; /* 13 */
+  --fs-sm: 0.9375rem; /* 15 */
+  --fs-md: 1.0625rem; /* 17 */
+  --fs-lg: 1.25rem; /* 20 */
+  --fs-xl: 1.5rem; /* 24 */
+  --fs-2xl: 1.875rem; /* 30 */
+  --fs-num: 2.875rem; /* 46 */
+
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-pill: 999px;
+
+  --tap: 48px;
+  --tap-lg: 58px;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* stamps stay paper-white in both themes */
+  --stamp-ink: oklch(var(--ink-l) var(--ink-c) var(--ink-h));
+  --stamp-paper: oklch(0.99 0.006 var(--ink-h));
+  --stamp-figure: oklch(0.905 0.014 var(--ink-h));
+  --stamp-wash: oklch(0.8 calc(var(--ink-c) * 0.55) var(--ink-h));
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --tabbar-h: 64px;
+}
+
+/* The six stamp inks */
+[data-ink='cypress'] { --ink-h: 168; --ink-c: 0.085; --ink-l: 0.46; --ink-l-dark: 0.76; }
+[data-ink='blue']    { --ink-h: 258; --ink-c: 0.14;  --ink-l: 0.47; --ink-l-dark: 0.76; }
+[data-ink='carmine'] { --ink-h: 18;  --ink-c: 0.16;  --ink-l: 0.5;  --ink-l-dark: 0.74; }
+[data-ink='violet']  { --ink-h: 305; --ink-c: 0.12;  --ink-l: 0.47; --ink-l-dark: 0.77; }
+[data-ink='sepia']   { --ink-h: 52;  --ink-c: 0.075; --ink-l: 0.47; --ink-l-dark: 0.77; }
+[data-ink='orange']  { --ink-h: 45;  --ink-c: 0.15;  --ink-l: 0.54; --ink-l-dark: 0.76; }
+
+/* Light: white stamp paper */
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --ink: oklch(var(--ink-l) var(--ink-c) var(--ink-h));
+  --ink-press: oklch(calc(var(--ink-l) - 0.06) var(--ink-c) var(--ink-h));
+  --on-ink: oklch(0.99 0.004 var(--ink-h));
+  --on-ink-2: oklch(0.9 calc(var(--ink-c) * 0.3) var(--ink-h));
+  --ink-tint: oklch(0.955 calc(var(--ink-c) * 0.28) var(--ink-h));
+  --ink-tint-2: oklch(0.915 calc(var(--ink-c) * 0.45) var(--ink-h));
+  --ink-text: oklch(calc(var(--ink-l) - 0.04) var(--ink-c) var(--ink-h));
+  --ink-wash: oklch(0.8 calc(var(--ink-c) * 0.6) var(--ink-h));
+  --band: var(--ink);
+  --on-band: var(--on-ink);
+  --on-band-2: var(--on-ink-2);
+
+  --ground: oklch(0.972 calc(var(--ink-c) * 0.07) var(--ink-h));
+  --surface: oklch(0.997 0.002 var(--ink-h));
+  --surface-2: oklch(0.955 0.006 var(--ink-h));
+  --text: oklch(0.24 0.014 var(--ink-h));
+  --text-2: oklch(0.46 0.016 var(--ink-h));
+  --text-3: oklch(0.545 0.012 var(--ink-h));
+  --line: oklch(0.905 0.008 var(--ink-h));
+  --line-strong: oklch(0.82 0.01 var(--ink-h));
+  --figure: oklch(0.885 0.01 var(--ink-h));
+  --figure-line: oklch(0.975 0.004 var(--ink-h));
+  --danger: oklch(0.52 0.18 25);
+  --danger-tint: oklch(0.96 0.03 25);
+
+  --shadow-1: 0 1px 2px oklch(0.3 0.02 var(--ink-h) / 0.06), 0 2px 8px oklch(0.3 0.02 var(--ink-h) / 0.05);
+  --shadow-2: 0 2px 6px oklch(0.3 0.02 var(--ink-h) / 0.08), 0 12px 32px oklch(0.3 0.02 var(--ink-h) / 0.12);
+  --scrim: oklch(0.2 0.02 var(--ink-h) / 0.36);
+}
+
+/* Dark: the black stock-book page */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --ink: oklch(var(--ink-l-dark) calc(var(--ink-c) * 0.85) var(--ink-h));
+    --ink-press: oklch(calc(var(--ink-l-dark) - 0.06) calc(var(--ink-c) * 0.85) var(--ink-h));
+    --on-ink: oklch(0.2 0.02 var(--ink-h));
+    --on-ink-2: oklch(0.3 0.03 var(--ink-h));
+    --ink-tint: oklch(0.25 calc(var(--ink-c) * 0.35) var(--ink-h));
+    --ink-tint-2: oklch(0.31 calc(var(--ink-c) * 0.45) var(--ink-h));
+    --ink-text: oklch(var(--ink-l-dark) calc(var(--ink-c) * 0.85) var(--ink-h));
+    --ink-wash: oklch(0.5 calc(var(--ink-c) * 0.55) var(--ink-h));
+    --band: oklch(0.34 calc(var(--ink-c) * 0.7) var(--ink-h));
+    --on-band: oklch(0.97 0.01 var(--ink-h));
+    --on-band-2: oklch(0.85 calc(var(--ink-c) * 0.35) var(--ink-h));
+
+    --ground: oklch(0.165 0.006 var(--ink-h));
+    --surface: oklch(0.215 0.008 var(--ink-h));
+    --surface-2: oklch(0.26 0.008 var(--ink-h));
+    --text: oklch(0.95 0.006 var(--ink-h));
+    --text-2: oklch(0.76 0.012 var(--ink-h));
+    --text-3: oklch(0.64 0.012 var(--ink-h));
+    --line: oklch(0.3 0.008 var(--ink-h));
+    --line-strong: oklch(0.38 0.01 var(--ink-h));
+    --figure: oklch(0.36 0.01 var(--ink-h));
+    --figure-line: oklch(0.215 0.008 var(--ink-h));
+    --danger: oklch(0.72 0.15 25);
+    --danger-tint: oklch(0.27 0.05 25);
+
+    --shadow-1: 0 1px 2px oklch(0 0 0 / 0.4);
+    --shadow-2: 0 4px 12px oklch(0 0 0 / 0.4), 0 16px 40px oklch(0 0 0 / 0.45);
+    --scrim: oklch(0 0 0 / 0.55);
+  }
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --ink: oklch(var(--ink-l-dark) calc(var(--ink-c) * 0.85) var(--ink-h));
+  --ink-press: oklch(calc(var(--ink-l-dark) - 0.06) calc(var(--ink-c) * 0.85) var(--ink-h));
+  --on-ink: oklch(0.2 0.02 var(--ink-h));
+  --on-ink-2: oklch(0.3 0.03 var(--ink-h));
+  --ink-tint: oklch(0.25 calc(var(--ink-c) * 0.35) var(--ink-h));
+  --ink-tint-2: oklch(0.31 calc(var(--ink-c) * 0.45) var(--ink-h));
+  --ink-text: oklch(var(--ink-l-dark) calc(var(--ink-c) * 0.85) var(--ink-h));
+  --ink-wash: oklch(0.5 calc(var(--ink-c) * 0.55) var(--ink-h));
+  --band: oklch(0.34 calc(var(--ink-c) * 0.7) var(--ink-h));
+  --on-band: oklch(0.97 0.01 var(--ink-h));
+  --on-band-2: oklch(0.85 calc(var(--ink-c) * 0.35) var(--ink-h));
+
+  --ground: oklch(0.165 0.006 var(--ink-h));
+  --surface: oklch(0.215 0.008 var(--ink-h));
+  --surface-2: oklch(0.26 0.008 var(--ink-h));
+  --text: oklch(0.95 0.006 var(--ink-h));
+  --text-2: oklch(0.76 0.012 var(--ink-h));
+  --text-3: oklch(0.64 0.012 var(--ink-h));
+  --line: oklch(0.3 0.008 var(--ink-h));
+  --line-strong: oklch(0.38 0.01 var(--ink-h));
+  --figure: oklch(0.36 0.01 var(--ink-h));
+  --figure-line: oklch(0.215 0.008 var(--ink-h));
+  --danger: oklch(0.72 0.15 25);
+  --danger-tint: oklch(0.27 0.05 25);
+
+  --shadow-1: 0 1px 2px oklch(0 0 0 / 0.4);
+  --shadow-2: 0 4px 12px oklch(0 0 0 / 0.4), 0 16px 40px oklch(0 0 0 / 0.45);
+  --scrim: oklch(0 0 0 / 0.55);
+}

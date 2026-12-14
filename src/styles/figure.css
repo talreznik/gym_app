@@ -1,0 +1,30 @@
+.mf {
+  display: block;
+  overflow: hidden;
+}
+
+.mf path,
+.mf ellipse {
+  stroke: var(--mf-gap, var(--surface));
+  stroke-width: 1.15;
+  stroke-linejoin: round;
+}
+
+.mf .mf-part,
+.mf ellipse.mf-part {
+  fill: var(--figure);
+}
+
+.mf .mf-primary {
+  fill: var(--ink);
+}
+
+.mf .mf-secondary {
+  fill: var(--ink-wash);
+}
+
+.mf .mf-detail path {
+  fill: none;
+  stroke-width: 0.9;
+  stroke-linecap: round;
+}
