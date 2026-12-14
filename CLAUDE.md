@@ -7,6 +7,11 @@
 - **Data safety:** her workout history lives in IndexedDB on her phone (zustand `persist`, key `ima-hazaka`, `version` in `src/data/store.ts`). Any schema change needs a `migrate` step that keeps existing data; never ship a change that could wipe it. Backups go to the Worker (`worker/index.ts`) keyed by her recovery code.
 - **Demo data** (`src/dev/fixtures.ts`) loads only on the dev server with `?demo=` or in a `VITE_DEMO` build, and is never persisted.
 
+## Production
+
+- Live at https://gym-app.tal-schedule.workers.dev (Cloudflare Worker `gym-app`, KV namespace `gym-app-backups`). Cloudflare Workers Builds deploys every push to `main`.
+- Don't add a `.node-version`: Cloudflare then downloads Node during build init and the build timed out. The preinstalled default works.
+
 ## Map
 
 - `src/data/` store, logic (defaults, records), backup client, formatting, exercise bank and muscles
