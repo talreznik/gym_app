@@ -1,6 +1,8 @@
+import NumberFlow from '@number-flow/react'
 import { Minus, Plus } from 'lucide-react'
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react'
 import { fmtNum } from '../data/format'
+import { haptic } from '../ui/haptics'
 
 interface Props {
   label: string
@@ -34,6 +36,7 @@ function useHoldToRepeat(stepOnce: () => boolean) {
       e.currentTarget.setPointerCapture(e.pointerId)
       stop()
       if (!fn.current()) return
+      haptic()
       let n = 0
       const tick = () => {
         if (!fn.current()) return stop()
@@ -91,7 +94,17 @@ export function Stepper({ label, value, onChange, step = 1, min = 0, decimals = 
         <button type="button" className="stepper-btn" aria-label={`הוספת ${step}`} {...plus}>
           <Plus size={28} strokeWidth={2.25} />
         </button>
-        <div className="stepper-value">
+        <div className="stepper-value" data-editing={editing || undefined}>
+          <NumberFlow
+            className="stepper-num"
+            value={value}
+            locales="en-US"
+            format={{ maximumFractionDigits: 2, useGrouping: false }}
+            aria-hidden="true"
+            transformTiming={{ duration: 280, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }}
+            spinTiming={{ duration: 280, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }}
+            opacityTiming={{ duration: 180, easing: 'ease-out' }}
+          />
           <input
             ref={inputRef}
             id={id}

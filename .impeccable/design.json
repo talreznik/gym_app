@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T13:45:00Z",
+  "title": "Design System: אמא חזקה",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "primary",
+        "displayName": "Stamp Ink",
+        "canonical": "oklch(var(--ink-l) var(--ink-c) var(--ink-h))",
+        "tonalRamp": [
+          "oklch(0.15 0.03 168)",
+          "oklch(0.25 0.05 168)",
+          "oklch(0.35 0.07 168)",
+          "oklch(0.46 0.085 168)",
+          "oklch(0.58 0.08 168)",
+          "oklch(0.70 0.06 168)",
+          "oklch(0.84 0.04 168)",
+          "oklch(0.95 0.02 168)"
+        ]
+      },
+      "paper-ground": { "role": "neutral", "displayName": "Paper Ground", "canonical": "oklch(0.972 calc(var(--ink-c) * 0.07) var(--ink-h))" },
+      "album-ground": { "role": "neutral", "displayName": "Album Page (dark)", "canonical": "oklch(0.165 0.006 var(--ink-h))" },
+      "danger": { "role": "error", "displayName": "Danger", "canonical": "oklch(0.52 0.18 25)" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Home greeting only." },
+      "numeral": { "displayName": "Numeral", "purpose": "Stepper weight and reps, rolling digits." },
+      "stamp-denomination": { "displayName": "Stamp denomination", "purpose": "Inside stamps only." }
+    },
+    "shadows": [
+      { "name": "shadow-1", "value": "0 1px 2px oklch(0.3 0.02 168 / 0.06), 0 2px 8px oklch(0.3 0.02 168 / 0.05)", "purpose": "Cards, rows, swatches." },
+      { "name": "shadow-2", "value": "0 2px 6px oklch(0.3 0.02 168 / 0.08), 0 12px 32px oklch(0.3 0.02 168 / 0.12)", "purpose": "Sheets, dialogs, dragged rows." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.23, 1, 0.32, 1)", "purpose": "Presses, reveals, entrances." },
+      { "name": "ease-drawer", "value": "cubic-bezier(0.32, 0.72, 0, 1)", "purpose": "Sheets and screen pushes." },
+      { "name": "press", "value": "140-160ms", "purpose": "Press feedback." },
+      { "name": "reveal", "value": "300ms", "purpose": "Exercise card expand." },
+      { "name": "push", "value": "340ms", "purpose": "Screen push and pop." },
+      { "name": "stamp-spring", "value": "spring duration 0.45s bounce 0.25", "purpose": "Record celebration only." }
+    ],
+    "breakpoints": [{ "name": "app-max", "value": "520px" }]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action on a screen: start workout, I did a set, save.",
+      "html": "<button class=\"ds-btn-primary\">עשיתי סט</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 58px; padding: 0 18px; border: 0; border-radius: 16px; background: oklch(0.46 0.085 168); color: oklch(0.99 0.004 168); font: 600 1.1875rem/1.2 'Rubik Variable', system-ui, sans-serif; transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-btn-primary:hover { background: oklch(0.43 0.085 168); } .ds-btn-primary:active { transform: scale(0.97); background: oklch(0.40 0.085 168); } .ds-btn-primary:focus-visible { outline: 2.5px solid oklch(0.46 0.085 168); outline-offset: 2px; }"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Secondary actions: add exercise, copy code.",
+      "html": "<button class=\"ds-btn-quiet\">הוספת תרגיל</button>",
+      "css": ".ds-btn-quiet { min-height: 48px; padding: 0 18px; border: 0; border-radius: 14px; background: oklch(0.997 0.002 168); color: oklch(0.42 0.085 168); box-shadow: inset 0 0 0 1px oklch(0.82 0.01 168); font: 600 1.0625rem/1.2 'Rubik Variable', system-ui, sans-serif; transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-btn-quiet:hover { background: oklch(0.955 0.024 168); } .ds-btn-quiet:active { transform: scale(0.97); } .ds-btn-quiet:focus-visible { outline: 2.5px solid oklch(0.46 0.085 168); outline-offset: 2px; }"
+    },
+    {
+      "name": "Set Cell",
+      "kind": "custom",
+      "refersTo": "set-cell",
+      "description": "One set in the fixed-column grid: weight over reps.",
+      "html": "<button class=\"ds-set-cell\"><span class=\"ds-set-w\">65 <small>ק״ג</small></span><span class=\"ds-set-r\">12 חזרות</span></button>",
+      "css": ".ds-set-cell { display: grid; justify-items: center; gap: 1px; min-width: 84px; min-height: 50px; padding: 5px 4px; border: 0; border-radius: 12px; background: oklch(0.955 0.006 168); color: oklch(0.24 0.014 168); font-family: 'Rubik Variable', system-ui, sans-serif; transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-set-cell:hover { background: oklch(0.955 0.024 168); } .ds-set-cell:active { transform: scale(0.95); } .ds-set-cell:focus-visible { outline: 2.5px solid oklch(0.46 0.085 168); outline-offset: 2px; } .ds-set-w { font-size: 1rem; font-weight: 600; } .ds-set-w small { font-size: 0.6875rem; font-weight: 500; } .ds-set-r { font-size: 0.75rem; color: oklch(0.46 0.016 168); }"
+    },
+    {
+      "name": "Stepper Button",
+      "kind": "button",
+      "refersTo": "stepper-button",
+      "description": "Plus or minus one; hold to repeat.",
+      "html": "<button class=\"ds-stepper\" aria-label=\"הוספת 1\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg></button>",
+      "css": ".ds-stepper { display: grid; place-items: center; width: 68px; height: 68px; border: 0; border-radius: 22px; background: oklch(0.955 0.006 168); color: oklch(0.42 0.085 168); transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 120ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-stepper:hover { background: oklch(0.935 0.012 168); } .ds-stepper:active { transform: scale(0.93); background: oklch(0.915 0.038 168); } .ds-stepper:focus-visible { outline: 2.5px solid oklch(0.46 0.085 168); outline-offset: 2px; }"
+    },
+    {
+      "name": "Record Pill",
+      "kind": "chip",
+      "description": "How many records a workout broke.",
+      "html": "<span class=\"ds-rec-pill\">2 שיאים</span>",
+      "css": ".ds-rec-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; background: oklch(0.955 0.024 168); color: oklch(0.42 0.085 168); font: 600 0.8125rem/1.2 'Rubik Variable', system-ui, sans-serif; }"
+    },
+    {
+      "name": "Record Stamp",
+      "kind": "custom",
+      "description": "Signature: a personal record issued as a perforated stamp with a tab.",
+      "html": "<figure class=\"ds-stamp\"><div class=\"ds-stamp-face\"><div class=\"ds-stamp-frame\"><span class=\"ds-stamp-country\">אמא חזקה</span><span class=\"ds-stamp-name\">לחיצת רגליים</span><span class=\"ds-stamp-denom\">65</span></div></div><div class=\"ds-stamp-tab\">שיא · 14.12</div></figure>",
+      "css": ".ds-stamp { display: inline-grid; width: 128px; margin: 0; color: oklch(0.46 0.085 168); filter: drop-shadow(0 1px 1px oklch(0.2 0.02 168 / 0.18)) drop-shadow(0 4px 10px oklch(0.2 0.02 168 / 0.1)); } .ds-stamp-face, .ds-stamp-tab { padding: 7px; background: oklch(0.99 0.006 168); -webkit-mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle, #0000 2.4px, #000 3px) -4px -4px / 8px 8px; mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle, #0000 2.4px, #000 3px) -4px -4px / 8px 8px; } .ds-stamp-face { height: 160px; } .ds-stamp-frame { display: grid; align-content: space-between; justify-items: center; height: 100%; padding: 6px; border: 1.5px solid currentColor; } .ds-stamp-country { font: 700 0.75rem/1.1 'Frank Ruhl Libre Variable', Georgia, serif; } .ds-stamp-name { font: 600 0.75rem/1.15 'Rubik Variable', system-ui, sans-serif; } .ds-stamp-denom { font: 800 1.875rem/1 'Frank Ruhl Libre Variable', Georgia, serif; } .ds-stamp-tab { display: grid; place-items: center; height: 32px; font: 600 0.75rem/1 'Rubik Variable', system-ui, sans-serif; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Stamp Album",
+    "overview": "The app is a plain, fast logging tool laid on stamp paper. One ink colour, the one she chooses, carries the shell: the workout band, the primary buttons, the working muscles, the next set. Everything else stays quiet paper and hairlines, so the numbers she needs between sets are the loudest thing on screen.\n\nThe world shows up in one place only: when she beats a record, the record is issued as an Israeli-style postage stamp, perforated edges and a tab underneath, with \"אמא חזקה\" as the country and her weight as the denomination. The home screen collects them like an album. In dark mode the album page is black and the stamps stay paper-white.\n\nIt refuses the neon dark gym tracker, the pastel wellness app, and the flexed-arm poster.",
+    "keyCharacteristics": [
+      "One ink, user-chosen from 18; every other colour is tinted toward it.",
+      "Hebrew, right to left, addressed to her in the feminine.",
+      "Big targets for one hand mid-workout: 58px primary buttons, 68px steppers.",
+      "Numbers always say where they came from (\"באימון הקודם, סט 3 · יום ו׳ 11.12\").",
+      "Records are stamps; nothing else is decorated."
+    ],
+    "rules": [
+      { "name": "The One Ink Rule", "body": "Colour does a job or it is not there. A second accent is never added; state colour beyond danger is not used.", "section": "colors" },
+      { "name": "The Paper Stamp Rule", "body": "Stamps keep light paper and the light-mode ink in both themes; they are physical objects on the page, not themed surfaces.", "section": "colors" }
+    ],
+    "dos": [
+      "Do take every colour from the ink tokens, so all 18 inks and both themes keep working.",
+      "Do show where a default came from, in words, next to the number.",
+      "Do keep targets at 48px or more, primary actions at 58px.",
+      "Do lay out sets in fixed columns, weight over reps.",
+      "Do keep motion short and purposeful: 140–160ms presses, 300ms card reveal, 340ms screen push, springs only for the record stamp."
+    ],
+    "donts": [
+      "Don't add a second accent colour, gradients, glass, or decorative textures.",
+      "Don't use the stamp anywhere except records and their history.",
+      "Don't set text below 11px or use the stamp font in UI.",
+      "Don't animate tab switches or anything she does many times a minute beyond press feedback.",
+      "Don't let sets wrap 2-and-1 across rows."
+    ]
+  }
+}

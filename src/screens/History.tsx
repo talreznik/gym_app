@@ -1,10 +1,12 @@
-import { ChevronLeft, ChevronRight, Trash2 } from 'lucide-react'
-import { useState } from 'react'
-import { dateDots, dayMonth, monthTitle, setText, weekday } from '../data/format'
+import { AlertDialog } from '@base-ui/react/alert-dialog'
+import { ChevronLeft, ChevronRight, Pencil, Trash2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { dayMonth, monthTitle, setText, weekday } from '../data/format'
 import { durationMinutes, finishedWorkouts, heaviestPerWorkout, recordFor, recordsInWorkout, totalSets } from '../data/logic'
 import { exerciseById, useApp } from '../data/store'
 import { FEELINGS, type Workout } from '../data/types'
 import { ExerciseTile } from '../components/ExerciseTile'
+import { Sheet } from '../components/Sheet'
 import { SetGrid } from '../components/SetGrid'
 import { SETS_GOAL } from '../data/exercises'
 import { StampIcon } from '../components/StampIcon'
@@ -70,7 +72,13 @@ function WorkoutList() {
                     {recs > 0 && (
                       <span className="rec-pill">
                         <StampIcon size={15} />
-                        {recs === 1 ? 'שיא אחד' : <><span className="num">{recs}</span> שיאים</>}
+                        {recs === 1 ? (
+                          'שיא אחד'
+                        ) : (
+                          <>
+                            <span className="num">{recs}</span> שיאים
+                          </>
+                        )}
                       </span>
                     )}
                     <ChevronLeft className="row-chevron" size={20} />
@@ -108,7 +116,11 @@ function ExerciseList() {
                 <span className="row-title">{ex.name}</span>
                 <span className="row-sub">{rec ? `שיא: ${setText(rec.weight, rec.reps)}` : 'עוד לא עשית'}</span>
               </span>
-              {gain ? <span className="row-gain num"><span className="en">+{gain}</span> ק״ג</span> : null}
+              {gain ? (
+                <span className="row-gain num">
+                  <span className="en">+{gain}</span> ק״ג
+                </span>
+              ) : null}
               <ChevronLeft className="row-chevron" size={20} />
             </button>
           </li>
@@ -125,7 +137,9 @@ export function WorkoutDetail({ id }: { id: string }) {
   const updateMeta = useApp((s) => s.updateWorkoutMeta)
   const del = useApp((s) => s.deleteWorkout)
   const ui = useUi()
-  if (!w) return <main className="screen"><p className="empty">האימון לא נמצא.</p></main>
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const [noteOpen, setNoteOpen] = useState(false)
+  if (!w) return <main className="screen" />
   const recIds = new Set(recordsInWorkout(workouts, w).map((r) => r.set.id))
 
   return (
@@ -147,7 +161,10 @@ export function WorkoutDetail({ id }: { id: string }) {
       <section className="block">
         <h2 className="block-title">איך הרגשת</h2>
         <FeelingPicker value={w.feeling} onChange={(f) => updateMeta(w.id, f, w.note ?? '')} />
-        {w.note && <p className="quote">“{w.note}”</p>}
+        <button className="card note-card wd-note" onClick={() => setNoteOpen(true)}>
+          <Pencil size={16} />
+          <span>{w.note ? `“${w.note}”` : 'הוספת הערה לאימון'}</span>
+        </button>
       </section>
 
       <section className="block">
@@ -168,26 +185,101 @@ export function WorkoutDetail({ id }: { id: string }) {
                   <SetGrid
                     labels={false}
                     columns={Math.max(SETS_GOAL, e.sets.length)}
-                    rows={[{ key: 'sets', cells: e.sets.map((s) => ({ weight: s.weight, reps: s.reps, record: recIds.has(s.id) })) }]}
+                    rows={[
+                      {
+                        key: 'sets',
+                        cells: e.sets.map((s) => ({
+                          weight: s.weight,
+                          reps: s.reps,
+                          record: recIds.has(s.id),
+                          onClick: () => ui.set({ setSheet: { exerciseId: e.exerciseId, workoutId: w.id, setId: s.id } }),
+                        })),
+                      },
+                    ]}
                   />
                 </div>
               </li>
             )
           })}
         </ul>
+        <p className="muted small center wd-hint">לחיצה על סט פותחת אותו לעריכה</p>
       </section>
 
-      <button
-        className="btn-text-danger center"
-        onClick={() => {
-          del(w.id)
-          ui.set({})
-          back('/history')
-        }}
-      >
+      <button className="btn-text-danger center" onClick={() => setConfirmDelete(true)}>
         <Trash2 size={17} /> מחיקת האימון
       </button>
-      <p className="muted center small">נשמר {dateDots(w.startedAt)}</p>
+
+      <WorkoutNoteSheet
+        open={noteOpen}
+        onClose={() => setNoteOpen(false)}
+        initial={w.note ?? ''}
+        onSave={(note) => updateMeta(w.id, w.feeling, note)}
+      />
+
+      <AlertDialog.Root open={confirmDelete} onOpenChange={setConfirmDelete}>
+        <AlertDialog.Portal>
+          <AlertDialog.Backdrop className="dialog-backdrop" />
+          <AlertDialog.Popup className="dialog">
+            <AlertDialog.Title className="dialog-title">למחוק את האימון?</AlertDialog.Title>
+            <AlertDialog.Description className="dialog-text">
+              כל הסטים של האימון הזה יימחקו, ואי אפשר יהיה להחזיר אותם.
+            </AlertDialog.Description>
+            <div className="dialog-actions">
+              <AlertDialog.Close className="btn btn-quiet">השארת האימון</AlertDialog.Close>
+              <button
+                className="btn btn-danger"
+                onClick={() => {
+                  setConfirmDelete(false)
+                  back('/history')
+                  window.setTimeout(() => del(w.id), 380)
+                }}
+              >
+                מחיקת האימון
+              </button>
+            </div>
+          </AlertDialog.Popup>
+        </AlertDialog.Portal>
+      </AlertDialog.Root>
     </main>
+  )
+}
+
+function WorkoutNoteSheet({
+  open,
+  onClose,
+  initial,
+  onSave,
+}: {
+  open: boolean
+  onClose: () => void
+  initial: string
+  onSave: (note: string) => void
+}) {
+  const [text, setText] = useState(initial)
+  useEffect(() => {
+    if (open) setText(initial)
+  }, [open, initial])
+  return (
+    <Sheet open={open} onClose={onClose} title="הערה לאימון">
+      <div className="setform">
+        <textarea
+          className="textarea"
+          rows={3}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="איך היה? משהו שכדאי לזכור?"
+          aria-label="הערה"
+        />
+        <button
+          className="btn btn-primary btn-xl"
+          onClick={() => {
+            onSave(text)
+            onClose()
+          }}
+        >
+          שמירה
+        </button>
+      </div>
+    </Sheet>
   )
 }

@@ -1,7 +1,8 @@
-import { Check, ChevronLeft, CloudCheck, Copy, ListOrdered } from 'lucide-react'
+import { Check, ChevronLeft, ListOrdered } from 'lucide-react'
 import { useApp } from '../data/store'
 import { INKS, type ThemePref } from '../data/types'
 import { go } from '../ui/nav'
+import { BackupCard } from './Backup'
 
 const THEMES: { id: ThemePref; label: string }[] = [
   { id: 'system', label: 'לפי הטלפון' },
@@ -65,25 +66,7 @@ export function Settings() {
         </div>
       </section>
 
-      <section className="block">
-        <h2 className="block-title">גיבוי</h2>
-        <div className="card backup">
-          <p className="backup-status">
-            <CloudCheck size={20} />
-            הנתונים מגובים אוטומטית · לפני 2 דקות
-          </p>
-          <p className="muted small">אם תחליפי טלפון או שהאפליקציה תימחק, אפשר להחזיר הכול עם קוד השחזור:</p>
-          <div className="backup-code">
-            <span className="num en">K7Q2-M9XD-4RTA</span>
-            <button className="btn btn-quiet btn-sm">
-              <Copy size={16} /> העתקה
-            </button>
-          </div>
-          <button className="btn-link">שחזור מגיבוי</button>
-        </div>
-      </section>
-
-      <p className="muted center small about">אמא חזקה · נבנתה באהבה</p>
+      <BackupCard />
     </main>
   )
 }

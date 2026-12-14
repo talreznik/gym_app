@@ -103,20 +103,52 @@ export function ExerciseDetail({ id }: { id: string }) {
             <ResponsiveContainer width="100%" height={200}>
               <LineChart data={series.map((p) => ({ ...p, label: dateDots(p.at) }))} margin={{ top: 12, right: 8, bottom: 4, left: 8 }}>
                 <CartesianGrid vertical={false} stroke="var(--line)" />
-                <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: 'var(--text-3)', fontSize: 12 }} interval="preserveStartEnd" minTickGap={18} />
-                <YAxis orientation="right" width={34} tickLine={false} axisLine={false} tick={{ fill: 'var(--text-3)', fontSize: 12 }} domain={[lo, hi]} ticks={ticks} allowDecimals={false} />
+                <XAxis
+                  dataKey="label"
+                  tickLine={false}
+                  axisLine={false}
+                  tick={{ fill: 'var(--text-3)', fontSize: 12 }}
+                  interval="preserveStartEnd"
+                  minTickGap={18}
+                />
+                <YAxis
+                  orientation="right"
+                  width={34}
+                  tickLine={false}
+                  axisLine={false}
+                  tick={{ fill: 'var(--text-3)', fontSize: 12 }}
+                  domain={[lo, hi]}
+                  ticks={ticks}
+                  allowDecimals={false}
+                />
                 <Tooltip
                   cursor={{ stroke: 'var(--line-strong)' }}
-                  contentStyle={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 12, fontFamily: 'var(--font-ui)', direction: 'rtl' }}
+                  contentStyle={{
+                    background: 'var(--surface)',
+                    border: '1px solid var(--line)',
+                    borderRadius: 12,
+                    fontFamily: 'var(--font-ui)',
+                    direction: 'rtl',
+                  }}
                   formatter={(v) => [`${v} ק״ג`, 'משקל']}
                   labelFormatter={(l) => `${l}`}
                 />
-                <Line type="monotone" dataKey="weight" stroke="var(--ink)" strokeWidth={2.5} dot={{ r: 3.5, fill: 'var(--surface)', stroke: 'var(--ink)', strokeWidth: 2 }} activeDot={{ r: 5 }} isAnimationActive={false} />
+                <Line
+                  type="monotone"
+                  dataKey="weight"
+                  stroke="var(--ink)"
+                  strokeWidth={2.5}
+                  dot={{ r: 3.5, fill: 'var(--surface)', stroke: 'var(--ink)', strokeWidth: 2 }}
+                  activeDot={{ r: 5 }}
+                  isAnimationActive={false}
+                />
               </LineChart>
             </ResponsiveContainer>
           </div>
         </section>
       )}
+
+      {sessions.length === 0 && <p className="empty">עוד אין סטים בתרגיל הזה. אחרי האימון הראשון יופיעו כאן השיא, הגרף וכל הסטים.</p>}
 
       {sessions.length > 0 && (
         <section className="block">

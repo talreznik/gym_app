@@ -349,6 +349,8 @@ button.row:active:not(:disabled) {
   inset-inline: 0;
   bottom: 0;
   z-index: 20;
+  max-width: 520px;
+  margin: 0 auto;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   height: calc(var(--tabbar-h) + var(--safe-bottom));
@@ -909,14 +911,33 @@ button.chip:active {
   opacity: 0.35;
 }
 .stepper-value {
+  position: relative;
   display: grid;
   justify-items: center;
-  gap: 0;
+  align-content: center;
+  min-height: 68px;
 }
+.stepper-num {
+  font-size: var(--fs-num);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  padding: 0 10px 4px;
+  background: linear-gradient(var(--line-strong), var(--line-strong)) 50% 100% / 44px 2px no-repeat;
+  pointer-events: none;
+}
+.stepper-value[data-editing] .stepper-num {
+  visibility: hidden;
+}
+/* the real input sits over the number: tap it to type */
 .stepper-input {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  max-width: 180px;
-  padding: 2px 0;
+  padding: 0;
   border: 0;
   border-radius: 14px;
   background: transparent;
@@ -924,15 +945,14 @@ button.chip:active {
   font-size: var(--fs-num);
   font-weight: 600;
   line-height: 1.1;
-  letter-spacing: -0.01em;
-  color: var(--text);
+  color: transparent;
+  caret-color: transparent;
   direction: ltr;
-}
-.stepper-input:not(:focus) {
-  background: linear-gradient(var(--line-strong), var(--line-strong)) 50% 100% / 44px 2px no-repeat;
 }
 .stepper-input:focus {
   outline: none;
+  color: var(--text);
+  caret-color: var(--ink);
   background: var(--ink-tint);
 }
 .stepper-hint {
@@ -1233,10 +1253,12 @@ button.chip:active {
   background: var(--stamp-paper);
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
-    radial-gradient(circle, #0000 var(--hole), #000 calc(var(--hole) + 0.6px)) calc(var(--perf) / -2) calc(var(--perf) / -2) / var(--perf) var(--perf);
+    radial-gradient(circle, #0000 var(--hole), #000 calc(var(--hole) + 0.6px)) calc(var(--perf) / -2) calc(var(--perf) / -2) / var(--perf)
+      var(--perf);
   mask:
     linear-gradient(#000 0 0) content-box,
-    radial-gradient(circle, #0000 var(--hole), #000 calc(var(--hole) + 0.6px)) calc(var(--perf) / -2) calc(var(--perf) / -2) / var(--perf) var(--perf);
+    radial-gradient(circle, #0000 var(--hole), #000 calc(var(--hole) + 0.6px)) calc(var(--perf) / -2) calc(var(--perf) / -2) / var(--perf)
+      var(--perf);
 }
 .stamp-face {
   height: var(--h);
@@ -1718,4 +1740,269 @@ button.sgrid-cell:active {
 }
 .stepper-btn {
   touch-action: none;
+}
+.backup-status[data-tone='warn'] {
+  color: var(--text-2);
+}
+.code-input {
+  width: 100%;
+  height: 60px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background: var(--surface);
+  text-align: center;
+  font-size: 1.375rem !important;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.code-input:focus {
+  outline: none;
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px var(--ink-tint-2);
+}
+.form-error {
+  color: var(--danger);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+/* ───────── Motion ───────── */
+
+/* exercise card: the whole card answers a press */
+.ex {
+  transition:
+    outline-color 160ms var(--ease-out),
+    transform 160ms var(--ease-out);
+  scroll-margin-top: 16px;
+  scroll-margin-bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 16px);
+}
+.ex:has(> .ex-head:active) {
+  transform: scale(0.985);
+}
+.ex-reveal {
+  overflow: hidden;
+}
+
+/* a set she just logged settles into its cell once the sheet has gone */
+.sgrid-cell[data-fresh] > * {
+  animation: cell-in 380ms var(--ease-out) 200ms both;
+}
+@keyframes cell-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scale(0.92);
+  }
+}
+
+/* the done check arrives instead of appearing */
+.ex-check {
+  transition:
+    opacity 220ms var(--ease-out),
+    transform 220ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+/* screens: push and pop slide in the reading direction, the tab bar stays put */
+.tabbar {
+  view-transition-name: tabbar;
+}
+::view-transition-group(root) {
+  animation-duration: 340ms;
+  animation-timing-function: var(--ease-drawer);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 340ms;
+  animation-timing-function: var(--ease-drawer);
+}
+html[data-nav='push']::view-transition-new(root) {
+  animation-name: vt-enter-from-left;
+}
+html[data-nav='push']::view-transition-old(root) {
+  animation-name: vt-shift-right;
+}
+html[data-nav='pop']::view-transition-old(root) {
+  animation-name: vt-exit-to-left;
+  z-index: 1;
+}
+html[data-nav='pop']::view-transition-new(root) {
+  animation-name: vt-shift-back-from-right;
+}
+html[data-nav='fade']::view-transition-old(root),
+html[data-nav='fade']::view-transition-new(root) {
+  animation-duration: 220ms;
+  animation-timing-function: var(--ease-out);
+}
+@keyframes vt-enter-from-left {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes vt-shift-right {
+  to {
+    transform: translateX(28%);
+    opacity: 0.6;
+  }
+}
+@keyframes vt-exit-to-left {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes vt-shift-back-from-right {
+  from {
+    transform: translateX(28%);
+    opacity: 0.6;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+.wd-note {
+  margin: 12px 0 0;
+}
+.wd-hint {
+  margin-top: 10px;
+}
+
+/* ───────── Toasts ───────── */
+
+[data-sonner-toaster] {
+  --normal-bg: var(--text);
+  --normal-text: var(--surface);
+  --normal-border: transparent;
+  --border-radius: 16px;
+  font-family: var(--font-ui);
+}
+[data-sonner-toast].toast {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  padding: 12px 16px;
+}
+[data-sonner-toast].toast [data-button] {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  font-weight: 600;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 10px;
+}
+
+/* ───────── Install in Safari ───────── */
+
+.install {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: calc(var(--safe-top) + 24px) 20px calc(var(--safe-bottom) + 24px);
+  background: var(--ground);
+  overflow-y: auto;
+}
+.install-card {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  max-width: 400px;
+  text-align: center;
+}
+.install-icon {
+  border-radius: 18px;
+  box-shadow: var(--shadow-2);
+}
+.install-title {
+  font-size: var(--fs-2xl);
+  font-weight: 600;
+}
+.install-lead {
+  color: var(--text-2);
+}
+.install-steps {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  margin: 6px 0;
+  padding: 16px;
+  list-style: none;
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  text-align: start;
+}
+.install-steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.install-n {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--ink-tint);
+  color: var(--ink-text);
+  font-weight: 600;
+}
+.install-glyph {
+  display: inline-block;
+  vertical-align: -3px;
+  color: var(--ink-text);
+}
+.install-note {
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+.install-skip {
+  justify-self: center;
+}
+.bank-new {
+  margin-top: 20px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--ink-tint);
+}
+.group-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.group-chip {
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--ink-text);
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  box-shadow: var(--shadow-1);
+  transition: transform 140ms var(--ease-out);
+}
+.group-chip:active {
+  transform: scale(0.95);
+}
+.bank-tip {
+  margin-top: 20px;
+}
+.welcome {
+  display: grid;
+  gap: 8px;
+  padding: 18px;
+  margin-bottom: 26px;
+  color: var(--text-2);
+}
+.welcome-title {
+  color: var(--text);
+  font-size: var(--fs-lg);
+  font-weight: 600;
 }

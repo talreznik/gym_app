@@ -14,7 +14,7 @@ export function TabBar() {
       {TABS.map(({ path: p, label, Icon, match }) => {
         const active = match(path)
         return (
-          <button key={p} className="tab" aria-current={active ? 'page' : undefined} onClick={() => go(p)}>
+          <button key={p} className="tab" aria-current={active ? 'page' : undefined} onClick={() => go(p, 'tab')}>
             <Icon size={24} strokeWidth={active ? 2.25 : 1.9} />
             <span>{label}</span>
           </button>

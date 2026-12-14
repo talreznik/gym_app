@@ -1,4 +1,5 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
+import { Toaster } from 'sonner'
 import { useApp } from './data/store'
 import { inkById } from './data/types'
 import { TabBar } from './components/TabBar'
@@ -7,12 +8,16 @@ import { Home } from './screens/Home'
 import { Workout } from './screens/Workout'
 import { SetSheet } from './screens/SetSheet'
 import { FinishSheet } from './screens/FinishSheet'
-import { CancelDialog, Celebration, NoteSheet } from './screens/Overlays'
+import { CancelDialog, Celebration, NoteSheet, StaleDialog } from './screens/Overlays'
 import { History, WorkoutDetail } from './screens/History'
-import { ExerciseDetail } from './screens/ExerciseDetail'
 import { Settings } from './screens/Settings'
-import { BankSheet, Plan } from './screens/Plan'
-import { IconLab } from './dev/IconLab'
+import { BankSheet } from './screens/Bank'
+import { InstallHint } from './screens/Install'
+
+// the chart and drag-and-drop libraries load only when those screens open
+const ExerciseDetail = lazy(() => import('./screens/ExerciseDetail').then((m) => ({ default: m.ExerciseDetail })))
+const Plan = lazy(() => import('./screens/Plan').then((m) => ({ default: m.Plan })))
+const IconLab = lazy(() => import('./dev/IconLab').then((m) => ({ default: m.IconLab })))
 
 function useThemeAttributes() {
   const { theme, ink } = useApp((s) => s.settings)
@@ -38,10 +43,16 @@ export default function App() {
   useThemeAttributes()
   const { path } = useRoute()
   const activeId = useApp((s) => s.activeId)
+  const theme = useApp((s) => s.settings.theme)
 
   let screen
   const [, a, b] = path.split('/')
-  if (import.meta.env.DEV && a === 'dev' && b === 'icons') return <IconLab />
+  if (import.meta.env.DEV && a === 'dev' && b === 'icons')
+    return (
+      <Suspense>
+        <IconLab />
+      </Suspense>
+    )
   if (a === 'history' && b) screen = <WorkoutDetail id={b} />
   else if (a === 'history') screen = <History />
   else if (a === 'exercise' && b) screen = <ExerciseDetail id={b} />
@@ -51,7 +62,7 @@ export default function App() {
 
   return (
     <div className="app">
-      {screen}
+      <Suspense fallback={<main className="screen" />}>{screen}</Suspense>
       <TabBar />
       <SetSheet />
       <FinishSheet />
@@ -59,6 +70,16 @@ export default function App() {
       <BankSheet />
       <CancelDialog />
       <Celebration />
+      <StaleDialog />
+      <InstallHint />
+      <Toaster
+        dir="rtl"
+        position="bottom-center"
+        offset={{ bottom: 'calc(var(--tabbar-h) + var(--safe-bottom) + 16px)' }}
+        mobileOffset={{ bottom: 'calc(var(--tabbar-h) + var(--safe-bottom) + 16px)' }}
+        theme={theme}
+        toastOptions={{ className: 'toast' }}
+      />
     </div>
   )
 }

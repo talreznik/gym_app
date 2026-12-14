@@ -73,7 +73,14 @@ export function demoState(mode: 'idle' | 'active', now = Date.now()): AppState {
   }
 
   if (mode === 'idle') {
-    return { customExercises: [], plan: DEFAULT_PLAN, notes, workouts, settings: { theme: 'system', ink: 'cypress' } }
+    return {
+      customExercises: [],
+      plan: DEFAULT_PLAN,
+      notes,
+      workouts,
+      settings: { theme: 'system', ink: 'cypress' },
+      backupCode: 'K7Q2M9XD4RTA',
+    }
   }
 
   // today's workout in progress, started 34 minutes ago
@@ -101,5 +108,6 @@ export function demoState(mode: 'idle' | 'active', now = Date.now()): AppState {
     workouts: [...workouts, active],
     activeId: 'active',
     settings: { theme: 'system', ink: 'cypress' },
+    backupCode: 'K7Q2M9XD4RTA',
   }
 }

@@ -7,22 +7,31 @@ import './styles/base.css'
 import './styles/figure.css'
 import './styles/app.css'
 import App from './App'
-import { useApp } from './data/store'
+import { DEMO, useApp } from './data/store'
+import { startAutoBackup } from './data/backup'
+import { setupPwa } from './pwa'
 import { useUi } from './ui/nav'
 
+function hydrated() {
+  return new Promise<void>((resolve) => {
+    if (useApp.persist.hasHydrated()) resolve()
+    else useApp.persist.onFinishHydration(() => resolve())
+  })
+}
+
 /*
-  Design review: ?demo=idle or ?demo=active loads synthetic sample data.
-  Extra flags put the screen into a given state for screenshots.
+  Design review only (dev server with ?demo=…, or a VITE_DEMO build): synthetic sample data,
+  kept in memory. Production builds never load it and never touch her saved data with it.
 */
 async function seedDemo() {
   const q = new URLSearchParams(window.location.search)
-  const demo = q.get('demo') ?? import.meta.env.VITE_DEMO
-  if (demo !== 'idle' && demo !== 'active') return
+  const mode = q.get('demo') ?? import.meta.env.VITE_DEMO
+  if (mode !== 'idle' && mode !== 'active') return
   const { demoState } = await import('./dev/fixtures')
-  const state = demoState(demo)
+  const state = demoState(mode)
   const ink = q.get('ink')
   const theme = q.get('theme')
-  if (ink) state.settings.ink = ink as typeof state.settings.ink
+  if (ink) state.settings.ink = ink
   if (theme) state.settings.theme = theme as typeof state.settings.theme
   useApp.getState().replaceAll(state)
 
@@ -43,10 +52,22 @@ async function seedDemo() {
   if (sheet === 'celebrate' && open) ui.set({ celebrate: { exerciseId: open, weight: 65, reps: 12, at: Date.now() } })
 }
 
-seedDemo().then(() => {
+async function boot() {
+  await hydrated()
+  if (DEMO) {
+    await seedDemo()
+  } else {
+    // write once so a first-time recovery code is kept from the very first launch
+    useApp.setState({})
+    navigator.storage?.persist?.().catch(() => {})
+    startAutoBackup()
+    setupPwa()
+  }
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <App />
     </StrictMode>,
   )
-})
+}
+
+boot()

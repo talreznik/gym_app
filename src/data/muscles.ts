@@ -36,17 +36,7 @@ export const MUSCLE_NAMES: Record<MuscleId, string> = {
 }
 
 /** Which side of the body shows each muscle best */
-export const FRONT_MUSCLES: MuscleId[] = [
-  'chest',
-  'shoulders',
-  'biceps',
-  'forearms',
-  'abs',
-  'obliques',
-  'adductors',
-  'quads',
-  'calves',
-]
+export const FRONT_MUSCLES: MuscleId[] = ['chest', 'shoulders', 'biceps', 'forearms', 'abs', 'obliques', 'adductors', 'quads', 'calves']
 
 export const BACK_MUSCLES: MuscleId[] = [
   'upperBack',

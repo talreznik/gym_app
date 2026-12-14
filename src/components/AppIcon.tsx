@@ -38,7 +38,14 @@ export function AppIcon({ variant, size = 180 }: { variant: IconVariant; size?: 
           <path d={perforated(36, 26, 108, 132, 4.2, 12)} fill={PAPER} />
           <rect x="45" y="35" width="90" height="114" fill="none" stroke={INK} strokeWidth="2.4" />
           {variant === 'stamp-dumbbell' ? (
-            <g transform="translate(54 56) scale(3)" fill="none" stroke={INK} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+            <g
+              transform="translate(54 56) scale(3)"
+              fill="none"
+              stroke={INK}
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               <path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z" />
               <path d="m2.5 21.5 1.4-1.4" />
               <path d="m20.1 3.9 1.4-1.4" />
@@ -56,7 +63,13 @@ export function AppIcon({ variant, size = 180 }: { variant: IconVariant; size?: 
                 } as React.CSSProperties
               }
             >
-              <MuscleFigure view="front" crop="upper" primary={['biceps', 'shoulders']} secondary={['chest', 'forearms']} box={{ x: 49, y: 42, width: 82, height: 100 }} />
+              <MuscleFigure
+                view="front"
+                crop="upper"
+                primary={['biceps', 'shoulders']}
+                secondary={['chest', 'forearms']}
+                box={{ x: 49, y: 42, width: 82, height: 100 }}
+              />
             </g>
           )}
         </g>

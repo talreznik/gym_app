@@ -2,9 +2,12 @@ import { AlertDialog } from '@base-ui/react/alert-dialog'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { exerciseById, useApp } from '../data/store'
+import { STALE_MS, lastActivity } from '../data/logic'
+import { relDay } from '../data/format'
 import { Sheet } from '../components/Sheet'
 import { Stamp } from '../components/Stamp'
-import { useUi } from '../ui/nav'
+import { flushSync } from 'react-dom'
+import { useUi, withTransition } from '../ui/nav'
 
 /** A record lands like a stamp being pressed onto the page */
 export function Celebration() {
@@ -103,12 +106,54 @@ export function CancelDialog() {
             <button
               className="btn btn-danger"
               onClick={() => {
-                cancel()
                 set({ confirmCancel: false, openExercise: undefined })
+                withTransition('fade', () => flushSync(cancel))
               }}
             >
               ביטול האימון
             </button>
+          </div>
+        </AlertDialog.Popup>
+      </AlertDialog.Portal>
+    </AlertDialog.Root>
+  )
+}
+
+/** Opened the app and a workout from hours ago is still running */
+export function StaleDialog() {
+  const w = useApp((s) => s.workouts.find((x) => x.id === s.activeId))
+  const set = useUi((s) => s.set)
+  const [open, setOpen] = useState(false)
+  const stale = !!w && Date.now() - lastActivity(w) > STALE_MS
+
+  useEffect(() => {
+    const check = () => document.visibilityState === 'visible' && setOpen(stale)
+    check()
+    document.addEventListener('visibilitychange', check)
+    return () => document.removeEventListener('visibilitychange', check)
+  }, [stale])
+
+  if (!w) return null
+  return (
+    <AlertDialog.Root open={open} onOpenChange={setOpen}>
+      <AlertDialog.Portal>
+        <AlertDialog.Backdrop className="dialog-backdrop" />
+        <AlertDialog.Popup className="dialog">
+          <AlertDialog.Title className="dialog-title">האימון מ{relDay(w.startedAt)} עדיין פתוח</AlertDialog.Title>
+          <AlertDialog.Description className="dialog-text">
+            נראה ששכחת ללחוץ על “סיום אימון”. אפשר לסיים אותו עכשיו, והוא יישמר עם השעה של הסט האחרון.
+          </AlertDialog.Description>
+          <div className="dialog-actions">
+            <button
+              className="btn btn-primary"
+              onClick={() => {
+                setOpen(false)
+                set({ finishOpen: true })
+              }}
+            >
+              סיום האימון
+            </button>
+            <AlertDialog.Close className="btn btn-quiet">להמשיך את האימון</AlertDialog.Close>
           </div>
         </AlertDialog.Popup>
       </AlertDialog.Portal>

@@ -6,6 +6,8 @@ export interface GridCell {
   weight: number
   reps: number
   record?: boolean
+  /** just logged: plays a short entrance */
+  fresh?: boolean
   onClick?: () => void
 }
 
@@ -87,6 +89,7 @@ export function SetGrid({ rows, columns, next, header = true, labels = true }: P
                 className="sgrid-cell"
                 data-next={c === next || undefined}
                 data-record={cell.record || undefined}
+                data-fresh={cell.fresh || undefined}
                 onClick={cell.onClick}
                 aria-label={`סט ${c + 1}: ${cell.weight === 0 ? 'משקל גוף' : `${fmtNum(cell.weight)} קילו`}, ${cell.reps} חזרות. לחיצה לעריכה`}
               >

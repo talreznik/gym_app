@@ -2,13 +2,15 @@ import { CalendarClock, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { SETS_GOAL } from '../data/exercises'
 import { relDay, setText } from '../data/format'
-import { beatsRecord, defaultWeight, lastTimeSameSet, recordFor, setsIn } from '../data/logic'
+import { beatsRecord, defaultWeight, lastTimeSameSet, previousWorkoutFor, recordFor, setsIn } from '../data/logic'
 import { exerciseById, useApp } from '../data/store'
 import { ExerciseTile } from '../components/ExerciseTile'
 import { Sheet } from '../components/Sheet'
 import { Stepper } from '../components/Stepper'
 import { StampIcon } from '../components/StampIcon'
+import { toast } from 'sonner'
 import { useUi } from '../ui/nav'
+import { haptic } from '../ui/haptics'
 
 export function SetSheet() {
   const sheet = useUi((s) => s.setSheet)
@@ -70,10 +72,14 @@ function SetForm({ exerciseId, workoutId, setId }: { exerciseId: string; workout
   const [reps, setReps] = useState(editing ? editing.reps : 0)
 
   const same = lastTimeSameSet(workouts, exerciseId, idx, w.startedAt)
+  const hadBefore = !!previousWorkoutFor(workouts, exerciseId, w.startedAt)
   const record = recordFor(workouts, exerciseId, setId)
   const isNewRecord = beatsRecord({ weight, reps }, record)
 
+  const insertSet = useApp((s) => s.insertSet)
+
   const save = () => {
+    haptic()
     if (editing) updateSet(workoutId, exerciseId, editing.id, weight, reps)
     else addSet(exerciseId, weight, reps)
     ui.set({
@@ -96,7 +102,9 @@ function SetForm({ exerciseId, workoutId, setId }: { exerciseId: string; workout
                 באימון הקודם, סט <span className="num">{same.setNumber}</span> · {relDay(same.at)}
               </>
             ) : def.source === 'today' ? (
-              <>באימון הקודם לא היה סט {idx + 1}. המשקל לקוח מהסט הקודם שלך היום</>
+              <>
+                {hadBefore ? `באימון הקודם לא היה סט ${idx + 1}. ` : ''}המשקל לקוח מהסט הקודם שלך היום
+              </>
             ) : def.source === 'none' ? (
               <>זו הפעם הראשונה בתרגיל הזה</>
             ) : (
@@ -122,8 +130,12 @@ function SetForm({ exerciseId, workoutId, setId }: { exerciseId: string; workout
         <button
           className="btn-text-danger"
           onClick={() => {
-            deleteSet(workoutId, exerciseId, editing.id)
+            const removed = deleteSet(workoutId, exerciseId, editing.id)
             ui.set({ setSheet: undefined })
+            if (removed)
+              toast('הסט נמחק', {
+                action: { label: 'ביטול', onClick: () => insertSet(workoutId, exerciseId, removed.set, removed.index) },
+              })
           }}
         >
           <Trash2 size={17} />

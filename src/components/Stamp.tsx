@@ -19,7 +19,10 @@ interface Props {
 export function Stamp({ ex, weight, reps, at, size = 'md', tab, country = true }: Props) {
   const body = weight === 0
   return (
-    <figure className={`stamp stamp-${size}`} aria-label={`שיא: ${ex.name}, ${body ? 'משקל גוף' : `${fmtNum(weight)} קילו`}, ${reps} חזרות`}>
+    <figure
+      className={`stamp stamp-${size}`}
+      aria-label={`שיא: ${ex.name}, ${body ? 'משקל גוף' : `${fmtNum(weight)} קילו`}, ${reps} חזרות`}
+    >
       <div className="stamp-sheet">
         <div className="stamp-face">
           <div className="stamp-frame" data-country={country || undefined}>

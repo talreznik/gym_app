@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { durationMinutes, recordsInWorkout, totalSets } from '../data/logic'
+import { STALE_MS, durationMinutes, recordsInWorkout, totalSets } from '../data/logic'
 import { exerciseById, useActiveWorkout, useApp } from '../data/store'
 import { FEELINGS, type Feeling } from '../data/types'
 import { Sheet } from '../components/Sheet'
 import { StampIcon } from '../components/StampIcon'
 import { go, useUi } from '../ui/nav'
+import { haptic } from '../ui/haptics'
 
 export function FinishSheet() {
   const open = useUi((s) => s.finishOpen)
@@ -43,6 +44,11 @@ function FinishForm() {
   const [note, setNote] = useState('')
   if (!w) return null
 
+  // a workout left open for hours is closed at its last set, not now
+  const lastAt = Math.max(w.startedAt, ...w.exercises.flatMap((e) => e.sets.map((x) => x.at)))
+  const stale = Date.now() - lastAt > STALE_MS
+  const endedAt = stale ? lastAt + 5 * 60000 : undefined
+
   const exercises = w.exercises.filter((e) => e.sets.length > 0).length
   const records = recordsInWorkout(workouts, w)
 
@@ -50,7 +56,7 @@ function FinishForm() {
     <div className="finish">
       <ul className="finish-sum">
         <li>
-          <b className="num">{durationMinutes(w)}</b>
+          <b className="num">{durationMinutes({ ...w, endedAt: endedAt ?? Date.now() })}</b>
           <span>דקות</span>
         </li>
         <li>
@@ -82,15 +88,22 @@ function FinishForm() {
         <span className="finish-legend">
           הערה <span className="muted">(לא חובה)</span>
         </span>
-        <textarea className="textarea" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="איך היה? משהו שכדאי לזכור לפעם הבאה?" />
+        <textarea
+          className="textarea"
+          rows={3}
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder="איך היה? משהו שכדאי לזכור לפעם הבאה?"
+        />
       </label>
 
       <button
         className="btn btn-primary btn-xl"
         onClick={() => {
-          const id = finish(feeling, note)
+          haptic()
+          const id = finish(feeling, note, endedAt)
           ui.set({ finishOpen: false, openExercise: undefined })
-          if (id) go(`/history/${id}`)
+          if (id) go(`/history/${id}`, 'fade')
         }}
       >
         שמירה וסיום

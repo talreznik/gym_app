@@ -1,5 +1,8 @@
 import type { SetEntry, Workout } from './types'
 
+/** A workout with no activity for this long was probably not closed */
+export const STALE_MS = 3 * 3600_000
+
 export interface SetRef {
   weight: number
   reps: number
@@ -137,4 +140,8 @@ export function recordSetIds(workouts: Workout[], exerciseId: string): Set<strin
     }
   }
   return ids
+}
+
+export function lastActivity(w: Workout): number {
+  return Math.max(w.startedAt, ...w.exercises.flatMap((e) => e.sets.map((x) => x.at)))
 }

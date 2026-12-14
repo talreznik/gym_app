@@ -1,5 +1,6 @@
 import { Check, Pencil, Plus, StickyNote } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { useEffect, useRef, useState } from 'react'
 import { SETS_GOAL, type ExerciseDef } from '../data/exercises'
 import { clock, relDay } from '../data/format'
 import { previousWorkoutFor, recordSetIds, setsIn } from '../data/logic'
@@ -8,6 +9,8 @@ import type { Workout as W } from '../data/types'
 import { ExerciseTile } from '../components/ExerciseTile'
 import { SetGrid } from '../components/SetGrid'
 import { useUi } from '../ui/nav'
+
+const EASE = [0.23, 1, 0.32, 1] as const
 
 function useNow(ms = 1000) {
   const [now, setNow] = useState(Date.now())
@@ -93,9 +96,11 @@ function ExerciseRow({ ex, workout, open, onToggle }: { ex: ExerciseDef; workout
   const prevSets = setsIn(prevW, ex.id)
   const recIds = recordSetIds(workouts, ex.id)
   const cols = Math.max(SETS_GOAL, n, prevSets.length)
+  const liRef = useRef<HTMLLIElement>(null)
+  const now = Date.now()
 
   return (
-    <li className="ex" data-open={open || undefined} data-done={done || undefined}>
+    <li ref={liRef} className="ex" data-open={open || undefined} data-done={done || undefined}>
       <button className="ex-head" aria-expanded={open} onClick={onToggle}>
         <ExerciseTile ex={ex} />
         <span className="ex-names">
@@ -124,43 +129,61 @@ function ExerciseRow({ ex, workout, open, onToggle }: { ex: ExerciseDef; workout
         </span>
       </button>
 
-      {open && (
-        <div className="ex-body">
-          <SetGrid
-            columns={cols}
-            next={n < cols ? n : undefined}
-            rows={[
-              {
-                key: 'today',
-                label: 'היום',
-                strong: true,
-                cells: today.map((s) => ({
-                  weight: s.weight,
-                  reps: s.reps,
-                  record: recIds.has(s.id),
-                  onClick: () => ui.set({ setSheet: { exerciseId: ex.id, workoutId: workout.id, setId: s.id } }),
-                })),
-              },
-              {
-                key: 'prev',
-                label: 'פעם קודמת',
-                sub: prevW ? relDay(prevW.startedAt) : 'עוד לא היה',
-                cells: prevSets.map((s) => ({ weight: s.weight, reps: s.reps })),
-              },
-            ]}
-          />
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            key="body"
+            className="ex-reveal"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{
+              height: 'auto',
+              opacity: 1,
+              transition: { height: { duration: 0.3, ease: EASE }, opacity: { duration: 0.2, delay: 0.05 } },
+            }}
+            exit={{ height: 0, opacity: 0, transition: { height: { duration: 0.24, ease: EASE }, opacity: { duration: 0.12 } } }}
+            onAnimationComplete={() => {
+              if (open) liRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+            }}
+          >
+            <div className="ex-body">
+              <SetGrid
+                columns={cols}
+                next={n < cols ? n : undefined}
+                rows={[
+                  {
+                    key: 'today',
+                    label: 'היום',
+                    strong: true,
+                    cells: today.map((s) => ({
+                      weight: s.weight,
+                      reps: s.reps,
+                      record: recIds.has(s.id),
+                      fresh: now - s.at < 2500,
+                      onClick: () => ui.set({ setSheet: { exerciseId: ex.id, workoutId: workout.id, setId: s.id } }),
+                    })),
+                  },
+                  {
+                    key: 'prev',
+                    label: 'פעם קודמת',
+                    sub: prevW ? relDay(prevW.startedAt) : 'עוד לא היה',
+                    cells: prevSets.map((s) => ({ weight: s.weight, reps: s.reps })),
+                  },
+                ]}
+              />
 
-          <button className="btn btn-primary btn-lg" onClick={() => ui.set({ setSheet: { exerciseId: ex.id, workoutId: workout.id } })}>
-            עשיתי סט
-            <span className="btn-sub num">סט {n + 1}</span>
-          </button>
+              <button className="btn btn-primary btn-lg" onClick={() => ui.set({ setSheet: { exerciseId: ex.id, workoutId: workout.id } })}>
+                עשיתי סט
+                <span className="btn-sub num">סט {n + 1}</span>
+              </button>
 
-          <button className="ex-note" onClick={() => ui.set({ noteFor: ex.id })}>
-            <Pencil size={15} />
-            {note ? note : 'הוספת הערה'}
-          </button>
-        </div>
-      )}
+              <button className="ex-note" onClick={() => ui.set({ noteFor: ex.id })}>
+                <Pencil size={15} />
+                {note ? note : 'הוספת הערה'}
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </li>
   )
 }

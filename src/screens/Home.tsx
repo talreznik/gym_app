@@ -6,7 +6,9 @@ import { exerciseById, useApp } from '../data/store'
 import { FEELINGS } from '../data/types'
 import { ExerciseTile } from '../components/ExerciseTile'
 import { Stamp } from '../components/Stamp'
-import { go } from '../ui/nav'
+import { flushSync } from 'react-dom'
+import { go, withTransition } from '../ui/nav'
+import { haptic } from '../ui/haptics'
 
 export function Home() {
   const workouts = useApp((s) => s.workouts)
@@ -45,6 +47,16 @@ export function Home() {
         </p>
         <h1 className="home-hello">{greeting()}</h1>
       </header>
+
+      {!last && (
+        <section className="card welcome">
+          <h2 className="welcome-title">ברוכה הבאה!</h2>
+          <p>
+            התוכנית שלך מוכנה, עם <b className="num">{plan.length}</b> תרגילים. כשתתחילי אימון, כל סט שתסמני יישמר כאן, ובפעם הבאה האפליקציה
+            כבר תזכור כמה הרמת.
+          </p>
+        </section>
+      )}
 
       {last && (
         <section className="block" aria-labelledby="last-h">
@@ -87,7 +99,14 @@ export function Home() {
           <div className="stamp-strip">
             {records.map((r) => (
               <button key={r.set.id} className="stamp-btn" onClick={() => go(`/exercise/${r.exerciseId}`)}>
-                <Stamp ex={exerciseById(r.exerciseId, custom)} weight={r.set.weight} reps={r.set.reps} at={r.set.at} size="sm" country={false} />
+                <Stamp
+                  ex={exerciseById(r.exerciseId, custom)}
+                  weight={r.set.weight}
+                  reps={r.set.reps}
+                  at={r.set.at}
+                  size="sm"
+                  country={false}
+                />
               </button>
             ))}
           </div>
@@ -121,21 +140,29 @@ export function Home() {
         </section>
       )}
 
-      <p className="home-month">
-        {thisMonth > 0 ? (
-          <>
-            החודש עשית <b className="num">{thisMonth}</b> אימונים
-          </>
-        ) : (
-          'האימון הראשון של החודש מחכה לך'
-        )}
-      </p>
+      {last && (
+        <p className="home-month">
+          {thisMonth > 0 ? (
+            <>
+              החודש עשית <b className="num">{thisMonth}</b> אימונים
+            </>
+          ) : (
+            'האימון הראשון של החודש מחכה לך'
+          )}
+        </p>
+      )}
 
       <div className="dock">
         <div className="dock-meta">
           {plan.length} תרגילים · {SETS_GOAL} סטים לכל תרגיל
         </div>
-        <button className="btn btn-primary btn-xl" onClick={start}>
+        <button
+          className="btn btn-primary btn-xl"
+          onClick={() => {
+            haptic()
+            withTransition('fade', () => flushSync(start))
+          }}
+        >
           <Play size={22} strokeWidth={2.4} fill="currentColor" />
           התחלת אימון
         </button>
