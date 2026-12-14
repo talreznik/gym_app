@@ -17,8 +17,8 @@
 
 1. ב-[dash.cloudflare.com](https://dash.cloudflare.com): **Workers & Pages** ← **Create** ← **Import a repository**.
 2. מחברים את GitHub ובוחרים את הריפו `gym_app`.
-3. משאירים את השם `ima-hazaka`, את פקודת הבנייה `npm run build` ואת פקודת הפריסה `npx wrangler deploy`.
-4. **Save and Deploy**. אחרי כדקה מופיעה כתובת בסגנון `https://ima-hazaka.<שם-החשבון>.workers.dev`.
+3. פקודת הפריסה: `npx wrangler deploy` (הבנייה רצה ממנה אוטומטית, דרך `build` ב-`wrangler.jsonc`). השם בקובץ הוא `gym-app`, וחייב להיות זהה לשם ב-Cloudflare.
+4. **Save and Deploy**. אחרי כדקה מופיעה כתובת בסגנון `https://gym-app.<שם-החשבון>.workers.dev`.
 
 מאותו רגע, כל push ל-`main` מתעדכן אוטומטית, ולענפים אחרים Cloudflare יוצר כתובת תצוגה מקדימה. את אחסון הגיבוי (KV) Wrangler יוצר בעצמו בפריסה הראשונה.
 

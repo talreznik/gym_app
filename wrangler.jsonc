@@ -1,8 +1,10 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "ima-hazaka",
+  "name": "gym-app",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
+  // builds the app first, so the deploy works even with no build command set in Cloudflare
+  "build": { "command": "npm run build" },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
