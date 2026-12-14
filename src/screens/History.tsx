@@ -5,6 +5,8 @@ import { durationMinutes, finishedWorkouts, heaviestPerWorkout, recordFor, recor
 import { exerciseById, useApp } from '../data/store'
 import { FEELINGS, type Workout } from '../data/types'
 import { ExerciseTile } from '../components/ExerciseTile'
+import { SetGrid } from '../components/SetGrid'
+import { SETS_GOAL } from '../data/exercises'
 import { StampIcon } from '../components/StampIcon'
 import { back, go, useRoute, useUi } from '../ui/nav'
 import { FeelingPicker } from './FinishSheet'
@@ -66,9 +68,9 @@ function WorkoutList() {
                       <span className="row-sub">{w.feeling ? `הרגשתי ${FEELINGS[w.feeling]}` : 'בלי דירוג'}</span>
                     </span>
                     {recs > 0 && (
-                      <span className="row-badge" aria-label={`${recs} שיאים`}>
-                        <StampIcon size={18} />
-                        <span className="num">{recs}</span>
+                      <span className="rec-pill">
+                        <StampIcon size={15} />
+                        {recs === 1 ? 'שיא אחד' : <><span className="num">{recs}</span> שיאים</>}
                       </span>
                     )}
                     <ChevronLeft className="row-chevron" size={20} />
@@ -159,16 +161,16 @@ export function WorkoutDetail({ id }: { id: string }) {
                   <ExerciseTile ex={ex} size="sm" />
                   <span className="row-main">
                     <span className="row-title">{ex.name}</span>
-                    <span className="chips chips-sm">
-                      {e.sets.map((s, i) => (
-                        <span key={s.id} className="chip chip-static" data-record={recIds.has(s.id) || undefined}>
-                          <span className="chip-n num">{i + 1}</span>
-                          <span className="num">{setText(s.weight, s.reps)}</span>
-                        </span>
-                      ))}
-                    </span>
                   </span>
+                  <ChevronLeft className="row-chevron" size={20} />
                 </button>
+                <div className="wd-sets">
+                  <SetGrid
+                    labels={false}
+                    columns={Math.max(SETS_GOAL, e.sets.length)}
+                    rows={[{ key: 'sets', cells: e.sets.map((s) => ({ weight: s.weight, reps: s.reps, record: recIds.has(s.id) })) }]}
+                  />
+                </div>
               </li>
             )
           })}

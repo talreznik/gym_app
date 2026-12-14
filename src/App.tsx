@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useApp } from './data/store'
+import { inkById } from './data/types'
 import { TabBar } from './components/TabBar'
 import { useRoute } from './ui/nav'
 import { Home } from './screens/Home'
@@ -17,13 +18,17 @@ function useThemeAttributes() {
   const { theme, ink } = useApp((s) => s.settings)
   useEffect(() => {
     const root = document.documentElement
-    root.dataset.ink = ink
+    const i = inkById(ink)
+    root.style.setProperty('--ink-h', String(i.h))
+    root.style.setProperty('--ink-c', String(i.c))
+    root.style.setProperty('--ink-l', String(i.l))
+    root.style.setProperty('--ink-l-dark', String(i.ld))
     if (theme === 'system') delete root.dataset.theme
     else root.dataset.theme = theme
     // keep the status bar in step with the chosen theme
     document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => {
       const dark = m.media.includes('dark')
-      const color = theme === 'system' ? (dark ? '#111312' : '#f6f7f5') : theme === 'dark' ? '#111312' : '#f6f7f5'
+      const color = theme === 'system' ? (dark ? '#0c0f0e' : '#f2f7f5') : theme === 'dark' ? '#0c0f0e' : '#f2f7f5'
       m.content = color
     })
   }, [theme, ink])

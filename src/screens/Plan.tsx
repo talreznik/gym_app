@@ -1,7 +1,7 @@
 import { DndContext, PointerSensor, TouchSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
 import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { ChevronRight, GripVertical, MinusCircle, Plus, Search } from 'lucide-react'
+import { ChevronRight, Menu, MinusCircle, Plus, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { GROUP_NAMES, GROUP_ORDER, type ExerciseDef } from '../data/exercises'
 import { allExercises, exerciseById, uid, useApp } from '../data/store'
@@ -63,7 +63,7 @@ function PlanRow({ ex, onRemove }: { ex: ExerciseDef; onRemove: () => void }) {
         <span className="row-sub en">{ex.nameEn}</span>
       </span>
       <button className="icon-btn grip" {...attributes} {...listeners} aria-label={`גרירת ${ex.name}`}>
-        <GripVertical size={22} />
+        <Menu size={22} />
       </button>
     </li>
   )

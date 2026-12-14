@@ -1,5 +1,5 @@
 import { Minus, Plus } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react'
 import { fmtNum } from '../data/format'
 
 interface Props {
@@ -12,15 +12,67 @@ interface Props {
   hint?: string
 }
 
+/**
+ * Press: one step at once. Hold: keeps stepping, faster the longer it is held, until released.
+ * Keyboard (Enter/Space) still gives one step per press.
+ */
+function useHoldToRepeat(stepOnce: () => boolean) {
+  const timer = useRef<number | undefined>(undefined)
+  const fn = useRef(stepOnce)
+  fn.current = stepOnce
+
+  const stop = () => {
+    window.clearTimeout(timer.current)
+    timer.current = undefined
+  }
+  useEffect(() => stop, [])
+
+  return {
+    onPointerDown: (e: PointerEvent<HTMLButtonElement>) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return
+      e.stopPropagation() // keep the sheet from treating this as a swipe
+      e.currentTarget.setPointerCapture(e.pointerId)
+      stop()
+      if (!fn.current()) return
+      let n = 0
+      const tick = () => {
+        if (!fn.current()) return stop()
+        n++
+        timer.current = window.setTimeout(tick, n < 5 ? 140 : n < 15 ? 80 : 45)
+      }
+      timer.current = window.setTimeout(tick, 420)
+    },
+    onPointerUp: stop,
+    onPointerCancel: stop,
+    onLostPointerCapture: stop,
+    onContextMenu: (e: MouseEvent) => e.preventDefault(),
+    onClick: (e: MouseEvent) => {
+      if (e.detail === 0) fn.current() // keyboard activation
+    },
+  }
+}
+
 /** Big +/− buttons in steps of 1; tap the number to type it */
 export function Stepper({ label, value, onChange, step = 1, min = 0, decimals = false, hint }: Props) {
   const [text, setText] = useState(fmtNum(value))
   const [editing, setEditing] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  const current = useRef(value)
+  current.current = value
 
   useEffect(() => {
     if (!editing) setText(fmtNum(value))
   }, [value, editing])
+
+  const nudge = (dir: 1 | -1) => () => {
+    const next = Math.max(min, Math.round((current.current + dir * step) * 100) / 100)
+    if (next === current.current) return false
+    current.current = next
+    onChange(next)
+    return true
+  }
+  const plus = useHoldToRepeat(nudge(1))
+  const minus = useHoldToRepeat(nudge(-1))
 
   const commit = (raw: string) => {
     const n = parseFloat(raw.replace(',', '.'))
@@ -36,7 +88,7 @@ export function Stepper({ label, value, onChange, step = 1, min = 0, decimals = 
         {label}
       </label>
       <div className="stepper-row">
-        <button type="button" className="stepper-btn" aria-label={`הוספת ${step}`} onClick={() => onChange(value + step)}>
+        <button type="button" className="stepper-btn" aria-label={`הוספת ${step}`} {...plus}>
           <Plus size={28} strokeWidth={2.25} />
         </button>
         <div className="stepper-value">
@@ -62,13 +114,7 @@ export function Stepper({ label, value, onChange, step = 1, min = 0, decimals = 
           />
           {hint && <span className="stepper-hint">{hint}</span>}
         </div>
-        <button
-          type="button"
-          className="stepper-btn"
-          aria-label={`הורדת ${step}`}
-          disabled={value - step < min}
-          onClick={() => onChange(Math.max(min, value - step))}
-        >
+        <button type="button" className="stepper-btn" aria-label={`הורדת ${step}`} disabled={value - step < min} {...minus}>
           <Minus size={28} strokeWidth={2.25} />
         </button>
       </div>

@@ -1,10 +1,12 @@
 import { ChevronRight, Pencil } from 'lucide-react'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { dateDots, relDay, setText } from '../data/format'
-import { finishedWorkouts, heaviestPerWorkout, recordFor, setsIn } from '../data/logic'
+import { dateDots, relDay, setText, weekdayAbbr } from '../data/format'
+import { finishedWorkouts, heaviestPerWorkout, recordFor, recordSetIds, setsIn } from '../data/logic'
+import { SETS_GOAL } from '../data/exercises'
 import { BACK_MUSCLES, FRONT_MUSCLES, MUSCLE_NAMES } from '../data/muscles'
 import { exerciseById, useApp } from '../data/store'
 import { MuscleFigure } from '../components/MuscleFigure'
+import { SetGrid } from '../components/SetGrid'
 import { Stamp } from '../components/Stamp'
 import { back, useUi } from '../ui/nav'
 
@@ -17,6 +19,7 @@ export function ExerciseDetail({ id }: { id: string }) {
   const rec = recordFor(workouts, id)
   const series = heaviestPerWorkout(workouts, id)
   const sessions = finishedWorkouts(workouts).filter((w) => setsIn(w, id).length)
+  const recIds = recordSetIds(workouts, id)
   const ws = series.map((p) => p.weight)
   const span = Math.max(...ws, 0) - Math.min(...ws, 0)
   const stepY = span > 40 ? 20 : span > 16 ? 10 : span > 6 ? 5 : 2
@@ -115,26 +118,22 @@ export function ExerciseDetail({ id }: { id: string }) {
         </section>
       )}
 
-      <section className="block">
-        <h2 className="block-title">כל הפעמים</h2>
-        <ul className="list card">
-          {sessions.map((w) => (
-            <li key={w.id} className="row row-static">
-              <span className="row-main">
-                <span className="row-title">{relDay(w.startedAt)}</span>
-                <span className="chips chips-sm">
-                  {setsIn(w, id).map((s, i) => (
-                    <span key={s.id} className="chip chip-static">
-                      <span className="chip-n num">{i + 1}</span>
-                      <span className="num">{setText(s.weight, s.reps)}</span>
-                    </span>
-                  ))}
-                </span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {sessions.length > 0 && (
+        <section className="block">
+          <h2 className="block-title">מה עשית בכל אימון</h2>
+          <div className="card sgrid-card">
+            <SetGrid
+              columns={Math.max(SETS_GOAL, ...sessions.map((w) => setsIn(w, id).length))}
+              rows={sessions.map((w) => ({
+                key: w.id,
+                label: dateDots(w.startedAt),
+                sub: weekdayAbbr(w.startedAt),
+                cells: setsIn(w, id).map((s) => ({ weight: s.weight, reps: s.reps, record: recIds.has(s.id) })),
+              }))}
+            />
+          </div>
+        </section>
+      )}
     </main>
   )
 }

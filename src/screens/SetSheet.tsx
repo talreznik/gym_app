@@ -118,7 +118,6 @@ function SetForm({ exerciseId, workoutId, setId }: { exerciseId: string; workout
       <button className="btn btn-primary btn-xl" disabled={reps <= 0} onClick={save}>
         {editing ? 'שמירת השינוי' : 'שמירת הסט'}
       </button>
-      {reps <= 0 && <p className="setform-hint">כמה חזרות עשית? אפשר ללחוץ על המספר ולהקליד</p>}
       {editing && (
         <button
           className="btn-text-danger"

@@ -50,9 +50,16 @@ export function Settings() {
         <h2 className="block-title">צבע</h2>
         <div className="inks" role="radiogroup" aria-label="צבע האפליקציה">
           {INKS.map((ink) => (
-            <button key={ink.id} role="radio" aria-checked={settings.ink === ink.id} className="ink-opt" data-ink={ink.id} onClick={() => setInk(ink.id)}>
-              <span className="ink-swatch">{settings.ink === ink.id && <Check size={20} strokeWidth={3} />}</span>
-              <span className="ink-name">{ink.name}</span>
+            <button
+              key={ink.id}
+              role="radio"
+              aria-checked={settings.ink === ink.id}
+              aria-label={ink.name}
+              className="ink-opt"
+              style={{ background: `oklch(${ink.l} ${ink.c} ${ink.h})` }}
+              onClick={() => setInk(ink.id)}
+            >
+              {settings.ink === ink.id && <Check size={22} strokeWidth={3} />}
             </button>
           ))}
         </div>

@@ -1444,39 +1444,28 @@ button.chip:active {
 
 .inks {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
 }
 .ink-opt {
   display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: 14px 6px 12px;
-  border-radius: 16px;
-  background: var(--surface);
-  box-shadow: var(--shadow-1);
-  outline: 2px solid transparent;
-  outline-offset: -2px;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: oklch(0.99 0 0);
   transition: transform 140ms var(--ease-out);
 }
 .ink-opt:active {
-  transform: scale(0.96);
+  transform: scale(0.92);
 }
 .ink-opt[aria-checked='true'] {
-  outline-color: var(--ink);
-}
-.ink-swatch {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: oklch(var(--ink-l) var(--ink-c) var(--ink-h));
-  color: oklch(0.99 0 0);
-}
-.ink-name {
-  font-size: 0.875rem;
-  font-weight: 500;
+  box-shadow:
+    0 0 0 3px var(--surface),
+    0 0 0 5px var(--text);
 }
 
 .backup {
@@ -1596,4 +1585,137 @@ button.chip:active {
 }
 .icon-opt figcaption {
   font-weight: 600;
+}
+
+/* ───────── Set grid: set N always under set N ───────── */
+
+.sgrid {
+  display: grid;
+  column-gap: 6px;
+  row-gap: 6px;
+  align-items: stretch;
+}
+.sgrid-row {
+  display: contents;
+}
+.sgrid-corner,
+.sgrid-col {
+  align-self: end;
+  padding-bottom: 1px;
+  font-size: 0.75rem;
+  color: var(--text-3);
+  text-align: center;
+}
+.sgrid-corner {
+  text-align: start;
+  white-space: nowrap;
+}
+.sgrid-col[data-next] {
+  color: var(--ink-text);
+  font-weight: 600;
+}
+.sgrid-label {
+  display: grid;
+  align-content: center;
+  padding-inline-end: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-2);
+  white-space: nowrap;
+  line-height: 1.2;
+}
+.sgrid-sub {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--text-3);
+}
+.sgrid-cell {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 1px;
+  min-height: 50px;
+  padding: 5px 4px;
+  border-radius: 12px;
+  color: var(--text-2);
+  line-height: 1.15;
+  transition:
+    transform 140ms var(--ease-out),
+    background-color 160ms var(--ease-out);
+}
+.sgrid-row[data-strong] .sgrid-cell {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.sgrid-cell[data-next] {
+  background: var(--ink-tint) !important;
+}
+button.sgrid-cell:active {
+  transform: scale(0.95);
+}
+.sgrid-w {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sgrid-row[data-strong] .sgrid-w {
+  font-size: 1rem;
+}
+.sgrid-unit {
+  font-size: 0.6875rem;
+  font-weight: 500;
+}
+.sgrid-body {
+  font-size: 0.8125rem;
+}
+.sgrid-r {
+  font-size: 0.75rem;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+.sgrid-row[data-strong] .sgrid-r {
+  color: var(--text-2);
+}
+.sgrid-cell[data-record] .sgrid-w,
+.sgrid-cell[data-record] .sgrid-r {
+  color: var(--ink-text);
+}
+.sgrid-rec {
+  align-self: center;
+}
+.sgrid-empty {
+  color: var(--text-3);
+  font-weight: 400;
+}
+.sgrid-card {
+  padding: 12px 14px 14px;
+}
+.wd-sets {
+  padding: 0 14px 14px;
+}
+.wd-ex .row {
+  min-height: 56px;
+  padding-bottom: 6px;
+}
+.rec-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px 3px 8px;
+  border-radius: var(--r-pill);
+  background: var(--ink-tint);
+  color: var(--ink-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.stamp-frame:not([data-country]) {
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  padding-top: 7px;
+}
+.stepper-btn {
+  touch-action: none;
 }

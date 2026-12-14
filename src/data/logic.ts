@@ -120,3 +120,21 @@ export function totalSets(workout: Workout): number {
 export function durationMinutes(workout: Workout, now = Date.now()): number {
   return Math.max(1, Math.round(((workout.endedAt ?? now) - workout.startedAt) / 60000))
 }
+
+/** Ids of every set that beat her record at the moment it was done */
+export function recordSetIds(workouts: Workout[], exerciseId: string): Set<string> {
+  const ids = new Set<string>()
+  let best: SetRef | undefined
+  const sets = workouts
+    .flatMap((w) => setsIn(w, exerciseId))
+    .filter((s) => s.reps > 0)
+    .sort((a, b) => a.at - b.at)
+  for (const s of sets) {
+    if (!best) best = s
+    else if (beatsRecord(s, best)) {
+      ids.add(s.id)
+      best = s
+    }
+  }
+  return ids
+}

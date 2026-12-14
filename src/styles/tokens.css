@@ -1,6 +1,6 @@
 /*
   Design tokens.
-  One ink colour carries the shell. The ink is chosen in settings (data-ink on <html>),
+  One ink colour carries the shell. The ink is chosen in settings (set as --ink-* on <html>),
   the theme follows the phone unless set (data-theme on <html>).
 */
 
@@ -53,14 +53,6 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --tabbar-h: 64px;
 }
-
-/* The six stamp inks */
-[data-ink='cypress'] { --ink-h: 168; --ink-c: 0.085; --ink-l: 0.46; --ink-l-dark: 0.76; }
-[data-ink='blue']    { --ink-h: 258; --ink-c: 0.14;  --ink-l: 0.47; --ink-l-dark: 0.76; }
-[data-ink='carmine'] { --ink-h: 18;  --ink-c: 0.16;  --ink-l: 0.5;  --ink-l-dark: 0.74; }
-[data-ink='violet']  { --ink-h: 305; --ink-c: 0.12;  --ink-l: 0.47; --ink-l-dark: 0.77; }
-[data-ink='sepia']   { --ink-h: 52;  --ink-c: 0.075; --ink-l: 0.47; --ink-l-dark: 0.77; }
-[data-ink='orange']  { --ink-h: 45;  --ink-c: 0.15;  --ink-l: 0.54; --ink-l-dark: 0.76; }
 
 /* Light: white stamp paper */
 :root,

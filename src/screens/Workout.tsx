@@ -1,11 +1,12 @@
 import { Check, Pencil, Plus, StickyNote } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { SETS_GOAL, type ExerciseDef } from '../data/exercises'
-import { clock, relDay, setText } from '../data/format'
-import { beatsRecord, previousWorkoutFor, recordFor, setsIn } from '../data/logic'
+import { clock, relDay } from '../data/format'
+import { previousWorkoutFor, recordSetIds, setsIn } from '../data/logic'
 import { exerciseById, useActiveWorkout, useApp } from '../data/store'
-import type { SetEntry, Workout as W } from '../data/types'
+import type { Workout as W } from '../data/types'
 import { ExerciseTile } from '../components/ExerciseTile'
+import { SetGrid } from '../components/SetGrid'
 import { useUi } from '../ui/nav'
 
 function useNow(ms = 1000) {
@@ -90,8 +91,8 @@ function ExerciseRow({ ex, workout, open, onToggle }: { ex: ExerciseDef; workout
   const done = n >= SETS_GOAL
   const prevW = previousWorkoutFor(workouts, ex.id, workout.startedAt)
   const prevSets = setsIn(prevW, ex.id)
-  const record = recordFor(workouts, ex.id)
-  const recordIsToday = record && record.at >= workout.startedAt
+  const recIds = recordSetIds(workouts, ex.id)
+  const cols = Math.max(SETS_GOAL, n, prevSets.length)
 
   return (
     <li className="ex" data-open={open || undefined} data-done={done || undefined}>
@@ -125,42 +126,29 @@ function ExerciseRow({ ex, workout, open, onToggle }: { ex: ExerciseDef; workout
 
       {open && (
         <div className="ex-body">
-          {n > 0 && (
-            <div className="ex-today">
-              <span className="ex-label">היום</span>
-              <div className="chips">
-                {today.map((s, i) => (
-                  <SetChip key={s.id} s={s} i={i} isRecord={isRecordSet(workouts, ex.id, s)} onClick={() => ui.set({ setSheet: { exerciseId: ex.id, workoutId: workout.id, setId: s.id } })} />
-                ))}
-              </div>
-            </div>
-          )}
-
-          <dl className="ex-facts">
-            <div>
-              <dt>{prevW ? `באימון הקודם · ${relDay(prevW.startedAt)}` : 'באימון הקודם'}</dt>
-              <dd>
-                {prevSets.length ? (
-                  <span className="chips chips-sm">
-                    {prevSets.map((s, i) => (
-                      <span key={s.id} className="chip chip-static">
-                        <span className="chip-n num">{i + 1}</span>
-                        <span className="num">{setText(s.weight, s.reps)}</span>
-                      </span>
-                    ))}
-                  </span>
-                ) : (
-                  'עוד לא עשית את התרגיל הזה'
-                )}
-              </dd>
-            </div>
-            {record && (
-              <div>
-                <dt>השיא שלך{recordIsToday ? ' · היום!' : ''}</dt>
-                <dd className="ex-record">{setText(record.weight, record.reps)}</dd>
-              </div>
-            )}
-          </dl>
+          <SetGrid
+            columns={cols}
+            next={n < cols ? n : undefined}
+            rows={[
+              {
+                key: 'today',
+                label: 'היום',
+                strong: true,
+                cells: today.map((s) => ({
+                  weight: s.weight,
+                  reps: s.reps,
+                  record: recIds.has(s.id),
+                  onClick: () => ui.set({ setSheet: { exerciseId: ex.id, workoutId: workout.id, setId: s.id } }),
+                })),
+              },
+              {
+                key: 'prev',
+                label: 'פעם קודמת',
+                sub: prevW ? relDay(prevW.startedAt) : 'עוד לא היה',
+                cells: prevSets.map((s) => ({ weight: s.weight, reps: s.reps })),
+              },
+            ]}
+          />
 
           <button className="btn btn-primary btn-lg" onClick={() => ui.set({ setSheet: { exerciseId: ex.id, workoutId: workout.id } })}>
             עשיתי סט
@@ -169,25 +157,10 @@ function ExerciseRow({ ex, workout, open, onToggle }: { ex: ExerciseDef; workout
 
           <button className="ex-note" onClick={() => ui.set({ noteFor: ex.id })}>
             <Pencil size={15} />
-            {note ? note : 'הוספת הערה (למשל גובה המושב)'}
+            {note ? note : 'הוספת הערה'}
           </button>
         </div>
       )}
     </li>
   )
-}
-
-function SetChip({ s, i, isRecord, onClick }: { s: SetEntry; i: number; isRecord: boolean; onClick: () => void }) {
-  return (
-    <button className="chip" data-record={isRecord || undefined} onClick={onClick} aria-label={`סט ${i + 1}: ${setText(s.weight, s.reps)}. לחיצה לעריכה`}>
-      <span className="chip-n num">{i + 1}</span>
-      <span className="num">{setText(s.weight, s.reps)}</span>
-      {isRecord && <span className="chip-rec">שיא</span>}
-    </button>
-  )
-}
-
-function isRecordSet(workouts: W[], exerciseId: string, s: SetEntry) {
-  const earlier = workouts.map((w) => ({ ...w, exercises: w.exercises.map((e) => ({ ...e, sets: e.sets.filter((x) => x.at < s.at) })) }))
-  return beatsRecord(s, recordFor(earlier, exerciseId))
 }

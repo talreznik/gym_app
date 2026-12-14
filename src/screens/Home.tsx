@@ -87,7 +87,7 @@ export function Home() {
           <div className="stamp-strip">
             {records.map((r) => (
               <button key={r.set.id} className="stamp-btn" onClick={() => go(`/exercise/${r.exerciseId}`)}>
-                <Stamp ex={exerciseById(r.exerciseId, custom)} weight={r.set.weight} reps={r.set.reps} at={r.set.at} size="sm" />
+                <Stamp ex={exerciseById(r.exerciseId, custom)} weight={r.set.weight} reps={r.set.reps} at={r.set.at} size="sm" country={false} />
               </button>
             ))}
           </div>
@@ -136,7 +136,7 @@ export function Home() {
           {plan.length} תרגילים · {SETS_GOAL} סטים לכל תרגיל
         </div>
         <button className="btn btn-primary btn-xl" onClick={start}>
-          <Play size={22} strokeWidth={2.4} className="flip-rtl" fill="currentColor" />
+          <Play size={22} strokeWidth={2.4} fill="currentColor" />
           התחלת אימון
         </button>
       </div>
