@@ -7,6 +7,8 @@ import { SETS_GOAL } from '../data/exercises'
 import { BACK_MUSCLES, FRONT_MUSCLES, MUSCLE_NAMES } from '../data/muscles'
 import { exerciseById, useApp } from '../data/store'
 import { MuscleFigure } from '../components/MuscleFigure'
+import { ExerciseMotion } from '../components/ExerciseMotion'
+import { hasMotion } from '../data/motions'
 import { SetGrid } from '../components/SetGrid'
 import { Stamp } from '../components/Stamp'
 import { back, useUi } from '../ui/nav'
@@ -43,6 +45,12 @@ export function ExerciseDetail({ id }: { id: string }) {
           <p className="page-sub en">{ex.nameEn}</p>
         </div>
       </header>
+
+      {hasMotion(id) && (
+        <section className="card motion-card" aria-label="כך עושים את התרגיל">
+          <ExerciseMotion id={id} name={ex.name} />
+        </section>
+      )}
 
       <section className="card anatomy" aria-label="השרירים שהתרגיל מפעיל">
         <div className="anatomy-figs">

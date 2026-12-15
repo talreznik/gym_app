@@ -18,6 +18,7 @@ import { InstallHint } from './screens/Install'
 const ExerciseDetail = lazy(() => import('./screens/ExerciseDetail').then((m) => ({ default: m.ExerciseDetail })))
 const Plan = lazy(() => import('./screens/Plan').then((m) => ({ default: m.Plan })))
 const IconLab = lazy(() => import('./dev/IconLab').then((m) => ({ default: m.IconLab })))
+const MotionLab = lazy(() => import('./dev/MotionLab').then((m) => ({ default: m.MotionLab })))
 
 function useThemeAttributes() {
   const { theme, ink } = useApp((s) => s.settings)
@@ -47,6 +48,12 @@ export default function App() {
 
   let screen
   const [, a, b] = path.split('/')
+  if (import.meta.env.DEV && a === 'dev' && b?.startsWith('motion'))
+    return (
+      <Suspense>
+        <MotionLab />
+      </Suspense>
+    )
   if (import.meta.env.DEV && a === 'dev' && b === 'icons')
     return (
       <Suspense>

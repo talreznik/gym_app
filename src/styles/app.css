@@ -2107,3 +2107,43 @@ html[data-nav='fade']::view-transition-new(root) {
   font-size: var(--fs-lg);
   font-weight: 600;
 }
+
+/* ───────── Exercise motion ───────── */
+
+.motion-card {
+  margin-bottom: 12px;
+  padding: 10px 12px 6px;
+  --mf-gap: var(--surface);
+}
+.motion {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.motion-svg {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  height: 230px;
+}
+.motion[data-reduced] .motion-svg {
+  width: 50%;
+  height: 190px;
+}
+
+/* design review only */
+.motion-lab {
+  display: grid;
+  grid-template-columns: repeat(3, 320px);
+  gap: 16px;
+  padding: 16px;
+}
+.motion-lab-cell {
+  margin: 0;
+  padding: 10px;
+}
+.motion-lab-cell figcaption {
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-3);
+}
