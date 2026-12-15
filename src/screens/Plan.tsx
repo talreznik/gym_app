@@ -3,6 +3,7 @@ import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } 
 import { CSS } from '@dnd-kit/utilities'
 import { ChevronRight, Menu, MinusCircle, Plus } from 'lucide-react'
 import type { ExerciseDef } from '../data/exercises'
+import { toast } from 'sonner'
 import { exerciseById, useApp } from '../data/store'
 import { ExerciseTile } from '../components/ExerciseTile'
 import { back, useUi } from '../ui/nav'
@@ -13,6 +14,20 @@ export function Plan() {
   const custom = useApp((s) => s.customExercises)
   const ui = useUi()
   const sensors = useSensors(useSensor(PointerSensor), useSensor(TouchSensor, { activationConstraint: { delay: 120, tolerance: 6 } }))
+
+  const remove = (id: string) => {
+    const index = plan.indexOf(id)
+    setPlan(plan.filter((x) => x !== id))
+    toast('התרגיל הוסר מהתוכנית', {
+      action: {
+        label: 'ביטול',
+        onClick: () => {
+          const now = useApp.getState().plan
+          if (!now.includes(id)) setPlan([...now.slice(0, index), id, ...now.slice(index)])
+        },
+      },
+    })
+  }
 
   const onDragEnd = (e: DragEndEvent) => {
     if (!e.over || e.active.id === e.over.id) return
@@ -35,7 +50,7 @@ export function Plan() {
         <SortableContext items={plan} strategy={verticalListSortingStrategy}>
           <ul className="list card">
             {plan.map((id) => (
-              <PlanRow key={id} ex={exerciseById(id, custom)} onRemove={() => setPlan(plan.filter((x) => x !== id))} />
+              <PlanRow key={id} ex={exerciseById(id, custom)} onRemove={() => remove(id)} />
             ))}
           </ul>
         </SortableContext>

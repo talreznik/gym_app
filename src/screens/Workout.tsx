@@ -1,6 +1,6 @@
-import { Check, Pencil, Plus, StickyNote } from 'lucide-react'
+import { Check, ChevronLeft, Pencil, Play, Plus, StickyNote } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { SETS_GOAL, type ExerciseDef } from '../data/exercises'
 import { clock, relDay } from '../data/format'
 import { previousWorkoutFor, recordSetIds, setsIn } from '../data/logic'
@@ -8,7 +8,7 @@ import { exerciseById, useActiveWorkout, useApp } from '../data/store'
 import type { Workout as W } from '../data/types'
 import { ExerciseTile } from '../components/ExerciseTile'
 import { SetGrid } from '../components/SetGrid'
-import { useUi } from '../ui/nav'
+import { go, useUi } from '../ui/nav'
 
 const EASE = [0.23, 1, 0.32, 1] as const
 
@@ -21,12 +21,22 @@ function useNow(ms = 1000) {
   return now
 }
 
+/** The running time; it ticks on its own so the list below doesn't re-render every second */
+function Clock({ start }: { start: number }) {
+  const now = useNow()
+  return (
+    <p className="wk-clock num" aria-label="זמן האימון">
+      {clock(now - start)}
+    </p>
+  )
+}
+
 export function Workout() {
   const w = useActiveWorkout()!
   const plan = useApp((s) => s.plan)
   const custom = useApp((s) => s.customExercises)
-  const ui = useUi()
-  const now = useNow()
+  const openExercise = useUi((s) => s.openExercise)
+  const setUi = useUi((s) => s.set)
 
   const oneOffs = w.exercises.filter((e) => e.oneOff || !plan.includes(e.exerciseId)).map((e) => e.exerciseId)
   const ids = [...plan, ...oneOffs.filter((id) => !plan.includes(id))]
@@ -40,11 +50,9 @@ export function Workout() {
         <div className="wk-band-row">
           <div>
             <h1 className="wk-title">אימון</h1>
-            <p className="wk-clock num" aria-label="זמן האימון">
-              {clock(now - w.startedAt)}
-            </p>
+            <Clock start={w.startedAt} />
           </div>
-          <button className="btn btn-on-ink" onClick={() => ui.set({ finishOpen: true })}>
+          <button className="btn btn-on-ink" onClick={() => setUi({ finishOpen: true })}>
             סיום אימון
           </button>
         </div>
@@ -62,22 +70,16 @@ export function Workout() {
 
       <ol className="wk-list">
         {ids.map((id) => (
-          <ExerciseRow
-            key={id}
-            ex={exerciseById(id, custom)}
-            workout={w}
-            open={ui.openExercise === id}
-            onToggle={() => ui.set({ openExercise: ui.openExercise === id ? undefined : id })}
-          />
+          <ExerciseRow key={id} ex={exerciseById(id, custom)} workout={w} open={openExercise === id} />
         ))}
       </ol>
 
       <div className="wk-foot">
-        <button className="btn btn-quiet" onClick={() => ui.set({ bankOpen: 'workout' })}>
+        <button className="btn btn-quiet" onClick={() => setUi({ bankOpen: 'workout' })}>
           <Plus size={20} />
           הוספת תרגיל לאימון הזה
         </button>
-        <button className="btn-text-danger" onClick={() => ui.set({ confirmCancel: true })}>
+        <button className="btn-text-danger" onClick={() => setUi({ confirmCancel: true })}>
           ביטול האימון
         </button>
       </div>
@@ -85,49 +87,66 @@ export function Workout() {
   )
 }
 
-function ExerciseRow({ ex, workout, open, onToggle }: { ex: ExerciseDef; workout: W; open: boolean; onToggle: () => void }) {
+const ExerciseRow = memo(function ExerciseRow({ ex, workout, open }: { ex: ExerciseDef; workout: W; open: boolean }) {
   const workouts = useApp((s) => s.workouts)
   const note = useApp((s) => s.notes[ex.id])
-  const ui = useUi()
+  const setUi = useUi((s) => s.set)
   const today = setsIn(workout, ex.id)
   const n = today.length
   const done = n >= SETS_GOAL
   const prevW = previousWorkoutFor(workouts, ex.id, workout.startedAt)
   const prevSets = setsIn(prevW, ex.id)
-  const recIds = recordSetIds(workouts, ex.id)
+  const recIds = recordSetIds(workouts)
   const cols = Math.max(SETS_GOAL, n, prevSets.length)
   const liRef = useRef<HTMLLIElement>(null)
   const now = Date.now()
+  const toggle = () => setUi({ openExercise: useUi.getState().openExercise === ex.id ? undefined : ex.id })
+  const showExercise = () => go(`/exercise/${ex.id}`)
 
   return (
     <li ref={liRef} className="ex" data-open={open || undefined} data-done={done || undefined}>
-      <button className="ex-head" aria-expanded={open} onClick={onToggle}>
-        <ExerciseTile ex={ex} />
-        <span className="ex-names">
-          <span className="ex-name">{ex.name}</span>
-          <span className="ex-en en">{ex.nameEn}</span>
-          {note && !open && (
-            <span className="ex-note-inline">
-              <StickyNote size={13} />
-              {note}
+      <div className="ex-top">
+        <button
+          className="ex-tile-btn"
+          onClick={open ? showExercise : toggle}
+          aria-label={open ? `איך עושים ${ex.name}, והגרף` : undefined}
+          aria-hidden={open ? undefined : true}
+          tabIndex={open ? 0 : -1}
+        >
+          <ExerciseTile ex={ex} />
+          {open && (
+            <span className="tile-play" aria-hidden="true">
+              <Play size={11} fill="currentColor" strokeWidth={0} />
             </span>
           )}
-        </span>
-        <span className="ex-status" aria-label={`${n} סטים מתוך ${SETS_GOAL}`}>
-          {done ? (
-            <span className="ex-check">
-              <Check size={18} strokeWidth={3} />
-              {n > SETS_GOAL && <span className="num">{n}</span>}
-            </span>
-          ) : (
-            <span className="ex-dots">
-              {Array.from({ length: SETS_GOAL }, (_, i) => (
-                <span key={i} className="ex-dot" data-on={i < n || undefined} />
-              ))}
-            </span>
-          )}
-        </span>
-      </button>
+        </button>
+        <button className="ex-head" aria-expanded={open} onClick={toggle}>
+          <span className="ex-names">
+            <span className="ex-name">{ex.name}</span>
+            <span className="ex-en en">{ex.nameEn}</span>
+            {note && !open && (
+              <span className="ex-note-inline">
+                <StickyNote size={13} />
+                {note}
+              </span>
+            )}
+          </span>
+          <span className="ex-status" aria-label={`${n} סטים מתוך ${SETS_GOAL}`}>
+            {done ? (
+              <span className="ex-check">
+                <Check size={18} strokeWidth={3} />
+                {n > SETS_GOAL && <span className="num">{n}</span>}
+              </span>
+            ) : (
+              <span className="ex-dots">
+                {Array.from({ length: SETS_GOAL }, (_, i) => (
+                  <span key={i} className="ex-dot" data-on={i < n || undefined} />
+                ))}
+              </span>
+            )}
+          </span>
+        </button>
+      </div>
 
       <AnimatePresence initial={false}>
         {open && (
@@ -159,7 +178,7 @@ function ExerciseRow({ ex, workout, open, onToggle }: { ex: ExerciseDef; workout
                       reps: s.reps,
                       record: recIds.has(s.id),
                       fresh: now - s.at < 2500,
-                      onClick: () => ui.set({ setSheet: { exerciseId: ex.id, workoutId: workout.id, setId: s.id } }),
+                      onClick: () => setUi({ setSheet: { exerciseId: ex.id, workoutId: workout.id, setId: s.id } }),
                     })),
                   },
                   {
@@ -171,19 +190,25 @@ function ExerciseRow({ ex, workout, open, onToggle }: { ex: ExerciseDef; workout
                 ]}
               />
 
-              <button className="btn btn-primary btn-lg" onClick={() => ui.set({ setSheet: { exerciseId: ex.id, workoutId: workout.id } })}>
+              <button className="btn btn-primary btn-lg" onClick={() => setUi({ setSheet: { exerciseId: ex.id, workoutId: workout.id } })}>
                 עשיתי סט
                 <span className="btn-sub num">סט {n + 1}</span>
               </button>
 
-              <button className="ex-note" onClick={() => ui.set({ noteFor: ex.id })}>
-                <Pencil size={15} />
-                {note ? note : 'הוספת הערה'}
-              </button>
+              <div className="ex-links">
+                <button className="ex-note" onClick={() => setUi({ noteFor: ex.id })}>
+                  <Pencil size={15} />
+                  {note ? note : 'הוספת הערה'}
+                </button>
+                <button className="ex-more" onClick={showExercise}>
+                  איך עושים · ההתקדמות
+                  <ChevronLeft size={16} />
+                </button>
+              </div>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
     </li>
   )
-}
+})

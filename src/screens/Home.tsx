@@ -37,7 +37,11 @@ export function Home() {
 
   const daysAgo = last ? Math.round((new Date(now).setHours(0, 0, 0, 0) - new Date(last.startedAt).setHours(0, 0, 0, 0)) / 86400000) : 0
 
-  const thisMonth = done.filter((w) => new Date(w.startedAt).getMonth() === new Date(now).getMonth()).length
+  const nowDate = new Date(now)
+  const thisMonth = done.filter((w) => {
+    const d = new Date(w.startedAt)
+    return d.getMonth() === nowDate.getMonth() && d.getFullYear() === nowDate.getFullYear()
+  }).length
 
   return (
     <main className="screen home">

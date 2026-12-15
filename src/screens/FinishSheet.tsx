@@ -1,19 +1,54 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { STALE_MS, durationMinutes, recordsInWorkout, totalSets } from '../data/logic'
 import { exerciseById, useActiveWorkout, useApp } from '../data/store'
-import { FEELINGS, type Feeling } from '../data/types'
+import { FEELINGS, type Feeling, type Workout } from '../data/types'
 import { Sheet } from '../components/Sheet'
 import { StampIcon } from '../components/StampIcon'
-import { go, useUi } from '../ui/nav'
+import { go, useUi, withTransition } from '../ui/nav'
 import { haptic } from '../ui/haptics'
 
 export function FinishSheet() {
   const open = useUi((s) => s.finishOpen)
   const set = useUi((s) => s.set)
+  const active = useActiveWorkout()
+  // keep the content steady while the sheet slides away after finishing
+  const frozen = useRef(active)
+  if (open && active) frozen.current = active
+  const w = frozen.current
+  const empty = !!w && totalSets(w) === 0
   return (
-    <Sheet open={open} onClose={() => set({ finishOpen: false })} title="סיום האימון" subtitle="כל הכבוד! עוד אימון מאחורייך">
-      {open && <FinishForm />}
+    <Sheet
+      open={open}
+      onClose={() => set({ finishOpen: false })}
+      title="סיום האימון"
+      subtitle={empty ? 'לא סימנת אף סט באימון הזה' : 'כל הכבוד! עוד אימון מאחורייך'}
+    >
+      {w && (empty ? <EmptyFinish /> : <FinishForm key={w.id} w={w} closing={!open} />)}
     </Sheet>
+  )
+}
+
+/** Nothing was logged: offer to drop the workout instead of saving an empty one */
+function EmptyFinish() {
+  const set = useUi((s) => s.set)
+  const cancel = useApp((s) => s.cancelWorkout)
+  return (
+    <div className="finish">
+      <p className="muted">אפשר לבטל את האימון, או לחזור אליו ולסמן סטים.</p>
+      <button
+        className="btn btn-danger btn-xl"
+        onClick={() => {
+          set({ finishOpen: false, openExercise: undefined })
+          withTransition('fade', () => flushSync(cancel))
+        }}
+      >
+        ביטול האימון
+      </button>
+      <button className="btn btn-quiet btn-xl" onClick={() => set({ finishOpen: false })}>
+        חזרה לאימון
+      </button>
+    </div>
   )
 }
 
@@ -34,15 +69,16 @@ export function FeelingPicker({ value, onChange }: { value?: Feeling; onChange: 
   )
 }
 
-function FinishForm() {
-  const w = useActiveWorkout()
-  const workouts = useApp((s) => s.workouts)
+function FinishForm({ w, closing }: { w: Workout; closing: boolean }) {
+  const live = useApp((s) => s.workouts)
+  const frozen = useRef(live)
+  if (!closing) frozen.current = live
+  const workouts = frozen.current
   const custom = useApp((s) => s.customExercises)
   const finish = useApp((s) => s.finishWorkout)
   const ui = useUi()
   const [feeling, setFeeling] = useState<Feeling | undefined>()
   const [note, setNote] = useState('')
-  if (!w) return null
 
   // a workout left open for hours is closed at its last set, not now
   const lastAt = Math.max(w.startedAt, ...w.exercises.flatMap((e) => e.sets.map((x) => x.at)))

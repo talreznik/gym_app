@@ -1,9 +1,10 @@
 import { CalendarClock, Trash2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useRef, useState } from 'react'
 import { SETS_GOAL } from '../data/exercises'
 import { relDay, setText } from '../data/format'
-import { beatsRecord, defaultWeight, lastTimeSameSet, previousWorkoutFor, recordFor, setsIn } from '../data/logic'
+import { beatsRecord, celebrates, defaultWeight, lastTimeSameSet, previousWorkoutFor, recordFor, setsIn } from '../data/logic'
 import { exerciseById, useApp } from '../data/store'
+import type { SetEntry } from '../data/types'
 import { ExerciseTile } from '../components/ExerciseTile'
 import { Sheet } from '../components/Sheet'
 import { Stepper } from '../components/Stepper'
@@ -12,23 +13,46 @@ import { toast } from 'sonner'
 import { useUi } from '../ui/nav'
 import { haptic } from '../ui/haptics'
 
+interface Snapshot {
+  exerciseId: string
+  workoutId: string
+  /** 0-based set number, fixed when the sheet opens */
+  idx: number
+  editing?: SetEntry
+  key: number
+  source: object
+}
+
+let opens = 0
+
 export function SetSheet() {
   const sheet = useUi((s) => s.setSheet)
   const set = useUi((s) => s.set)
-  const [lastSheet, setLastSheet] = useState(sheet)
-  useEffect(() => {
-    if (sheet) setLastSheet(sheet)
-  }, [sheet])
-  const current = sheet ?? lastSheet
+  // Fix what the sheet shows at the moment it opens, so it doesn't change under her while it closes
+  const snap = useRef<Snapshot | undefined>(undefined)
+  if (sheet && snap.current?.source !== sheet) {
+    const w = useApp.getState().workouts.find((x) => x.id === sheet.workoutId)
+    const today = setsIn(w, sheet.exerciseId)
+    const editing = sheet.setId ? today.find((x) => x.id === sheet.setId) : undefined
+    snap.current = {
+      exerciseId: sheet.exerciseId,
+      workoutId: sheet.workoutId,
+      idx: editing ? today.indexOf(editing) : today.length,
+      editing,
+      key: ++opens,
+      source: sheet,
+    }
+  }
+  const current = snap.current
   return (
     <Sheet
       open={!!sheet}
       onClose={() => set({ setSheet: undefined })}
       title={current ? <SheetTitle exerciseId={current.exerciseId} /> : ''}
-      subtitle={current ? <SheetSubtitle {...current} /> : ''}
+      subtitle={current ? <SheetSubtitle idx={current.idx} editing={!!current.editing} /> : ''}
       leading={current ? <ExerciseTile ex={exerciseById(current.exerciseId)} size="sm" /> : null}
     >
-      {current && <SetForm key={`${current.exerciseId}-${current.setId ?? 'new'}-${!!sheet}`} {...current} />}
+      {current && <SetForm key={current.key} snap={current} closing={!sheet} />}
     </Sheet>
   )
 }
@@ -38,13 +62,10 @@ function SheetTitle({ exerciseId }: { exerciseId: string }) {
   return <>{exerciseById(exerciseId, custom).name}</>
 }
 
-function SheetSubtitle({ exerciseId, workoutId, setId }: { exerciseId: string; workoutId: string; setId?: string }) {
-  const w = useApp((s) => s.workouts.find((x) => x.id === workoutId))
-  const sets = setsIn(w, exerciseId)
-  const idx = setId ? sets.findIndex((s) => s.id === setId) : sets.length
+function SheetSubtitle({ idx, editing }: { idx: number; editing: boolean }) {
   return (
     <>
-      {setId ? 'עריכת ' : ''}סט <span className="num">{idx + 1}</span>
+      {editing ? 'עריכת ' : ''}סט <span className="num">{idx + 1}</span>
       {idx < SETS_GOAL && (
         <>
           {' '}
@@ -55,37 +76,47 @@ function SheetSubtitle({ exerciseId, workoutId, setId }: { exerciseId: string; w
   )
 }
 
-function SetForm({ exerciseId, workoutId, setId }: { exerciseId: string; workoutId: string; setId?: string }) {
-  const workouts = useApp((s) => s.workouts)
+function SetForm({ snap, closing }: { snap: Snapshot; closing: boolean }) {
+  const { exerciseId, workoutId, idx, editing } = snap
+  const live = useApp((s) => s.workouts)
+  const activeId = useApp((s) => s.activeId)
+  // while the sheet slides away, keep showing the data as it was
+  const frozen = useRef(live)
+  if (!closing) frozen.current = live
+  const workouts = frozen.current
   const addSet = useApp((s) => s.addSet)
   const updateSet = useApp((s) => s.updateSet)
   const deleteSet = useApp((s) => s.deleteSet)
+  const insertSet = useApp((s) => s.insertSet)
   const ui = useUi()
 
   const w = workouts.find((x) => x.id === workoutId)!
-  const today = setsIn(w, exerciseId)
-  const editing = setId ? today.find((s) => s.id === setId) : undefined
-  const idx = editing ? today.indexOf(editing) : today.length
-  const def = defaultWeight(workouts, exerciseId, idx, today, w.startedAt)
+  const [def] = useState(() => defaultWeight(workouts, exerciseId, idx, setsIn(w, exerciseId), w.startedAt))
 
   const [weight, setWeight] = useState(editing ? editing.weight : def.weight)
   const [reps, setReps] = useState(editing ? editing.reps : 0)
 
   const same = lastTimeSameSet(workouts, exerciseId, idx, w.startedAt)
   const hadBefore = !!previousWorkoutFor(workouts, exerciseId, w.startedAt)
-  const record = recordFor(workouts, exerciseId, setId)
-  const isNewRecord = beatsRecord({ weight, reps }, record)
-
-  const insertSet = useApp((s) => s.insertSet)
+  const record = recordFor(workouts, exerciseId, editing?.id)
+  // nothing counts as a record on the very first workout of an exercise
+  const isNewRecord = hadBefore && beatsRecord({ weight, reps }, record)
 
   const save = () => {
     haptic()
+    const party = workoutId === activeId && celebrates(workouts, w, exerciseId, { weight, reps }, editing?.id)
     if (editing) updateSet(workoutId, exerciseId, editing.id, weight, reps)
     else addSet(exerciseId, weight, reps)
     ui.set({
       setSheet: undefined,
-      celebrate: isNewRecord ? { exerciseId, weight, reps, at: Date.now() } : undefined,
+      celebrate: party ? { exerciseId, weight, reps, at: Date.now() } : undefined,
     })
+    // the third set closes the card, after she has seen it land
+    if (!editing && idx + 1 === SETS_GOAL)
+      window.setTimeout(() => {
+        const u = useUi.getState()
+        if (u.openExercise === exerciseId) u.set({ openExercise: undefined })
+      }, 1100)
   }
 
   return (
@@ -102,9 +133,7 @@ function SetForm({ exerciseId, workoutId, setId }: { exerciseId: string; workout
                 באימון הקודם, סט <span className="num">{same.setNumber}</span> · {relDay(same.at)}
               </>
             ) : def.source === 'today' ? (
-              <>
-                {hadBefore ? `באימון הקודם לא היה סט ${idx + 1}. ` : ''}המשקל לקוח מהסט הקודם שלך היום
-              </>
+              <>{hadBefore ? `באימון הקודם לא היה סט ${idx + 1}. ` : ''}המשקל לקוח מהסט הקודם שלך היום</>
             ) : def.source === 'none' ? (
               <>זו הפעם הראשונה בתרגיל הזה</>
             ) : (
@@ -130,7 +159,7 @@ function SetForm({ exerciseId, workoutId, setId }: { exerciseId: string; workout
         <button
           className="btn-text-danger"
           onClick={() => {
-            const removed = deleteSet(workoutId, exerciseId, editing.id)
+            const removed = editing && deleteSet(workoutId, exerciseId, editing.id)
             ui.set({ setSheet: undefined })
             if (removed)
               toast('הסט נמחק', {

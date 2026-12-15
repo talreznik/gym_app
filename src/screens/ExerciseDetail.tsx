@@ -1,7 +1,8 @@
 import { ChevronRight, Pencil } from 'lucide-react'
+import { useState } from 'react'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { dateDots, relDay, setText, weekdayAbbr } from '../data/format'
-import { finishedWorkouts, heaviestPerWorkout, recordFor, recordSetIds, setsIn } from '../data/logic'
+import { heaviestPerWorkout, recordFor, recordSetIds, sessionsFor, setsIn } from '../data/logic'
 import { SETS_GOAL } from '../data/exercises'
 import { BACK_MUSCLES, FRONT_MUSCLES, MUSCLE_NAMES } from '../data/muscles'
 import { exerciseById, useApp } from '../data/store'
@@ -18,8 +19,10 @@ export function ExerciseDetail({ id }: { id: string }) {
   const ex = exerciseById(id, custom)
   const rec = recordFor(workouts, id)
   const series = heaviestPerWorkout(workouts, id)
-  const sessions = finishedWorkouts(workouts).filter((w) => setsIn(w, id).length)
-  const recIds = recordSetIds(workouts, id)
+  const sessions = sessionsFor(workouts, id)
+  const recIds = recordSetIds(workouts)
+  const [shown, setShown] = useState(10)
+  const visible = sessions.slice(0, shown)
   const ws = series.map((p) => p.weight)
   const span = Math.max(...ws, 0) - Math.min(...ws, 0)
   const stepY = span > 40 ? 20 : span > 16 ? 10 : span > 6 ? 5 : 2
@@ -155,8 +158,8 @@ export function ExerciseDetail({ id }: { id: string }) {
           <h2 className="block-title">מה עשית בכל אימון</h2>
           <div className="card sgrid-card">
             <SetGrid
-              columns={Math.max(SETS_GOAL, ...sessions.map((w) => setsIn(w, id).length))}
-              rows={sessions.map((w) => ({
+              columns={Math.max(SETS_GOAL, ...visible.map((w) => setsIn(w, id).length))}
+              rows={visible.map((w) => ({
                 key: w.id,
                 label: dateDots(w.startedAt),
                 sub: weekdayAbbr(w.startedAt),
@@ -164,6 +167,11 @@ export function ExerciseDetail({ id }: { id: string }) {
               }))}
             />
           </div>
+          {sessions.length > shown && (
+            <button className="btn btn-quiet btn-block" onClick={() => setShown((n) => n + 10)}>
+              הצגת עוד אימונים
+            </button>
+          )}
         </section>
       )}
     </main>

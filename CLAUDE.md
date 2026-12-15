@@ -10,6 +10,7 @@
 ## Production
 
 - Live at https://gym-app.tal-schedule.workers.dev (Cloudflare Worker `gym-app`, KV namespace `gym-app-backups`). Cloudflare Workers Builds deploys every push to `main`.
+- `wrangler.jsonc` runs `npm run build` on deploy (and `wrangler dev` reruns it on changes): don't run a separate build while `wrangler dev` is running, they collide.
 - Don't add a `.node-version`: Cloudflare then downloads Node during build init and the build timed out. The preinstalled default works.
 
 ## Map
@@ -22,4 +23,4 @@
 
 ## Commands
 
-- `npm run dev`, `npm run preview` (build + local Worker), `npm run typecheck`, `npm run format`
+- `npm run dev`, `npm run preview` (build + local Worker), `npm run typecheck`, `npm run format`, `npm run e2e` (against `npm run preview`, 38 checks)

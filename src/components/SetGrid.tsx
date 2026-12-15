@@ -33,16 +33,35 @@ interface Props {
 /** Sets laid out in fixed columns, so set 1 always sits under set 1 */
 export function SetGrid({ rows, columns, next, header = true, labels = true }: Props) {
   const cols = Array.from({ length: columns }, (_, i) => i)
-  return (
+  // From 4 columns (5 without row labels) the units move out of the cells into one legend,
+  // so two short numbers always fit. From 6 the table scrolls sideways instead of squeezing.
+  const compact = columns >= (labels ? 4 : 5)
+  const scrolls = columns >= 6
+  const legend = (
+    <span className="sgrid-legend" aria-hidden="true">
+      <span>ק״ג</span>
+      <span>חזרות</span>
+    </span>
+  )
+  const grid = (
     <div
       className="sgrid"
       role="table"
-      style={{ gridTemplateColumns: `${labels ? 'auto ' : ''}repeat(${columns}, minmax(0, 1fr))` }}
+      style={{
+        gridTemplateColumns: `${labels ? 'auto ' : ''}repeat(${columns}, minmax(0, 1fr))`,
+        minWidth: scrolls ? `${(labels ? 64 : 0) + columns * 60}px` : undefined,
+      }}
       data-labels={labels || undefined}
+      data-compact={compact || undefined}
     >
+      {compact && !labels && <div className="sgrid-caption">למעלה ק״ג, למטה חזרות</div>}
       {header && (
         <div className="sgrid-row sgrid-head" role="row">
-          {labels && <span className="sgrid-corner" role="columnheader" />}
+          {labels && (
+            <span className="sgrid-corner" role="columnheader">
+              {compact && legend}
+            </span>
+          )}
           {cols.map((c) => (
             <span key={c} role="columnheader" className="sgrid-col" data-next={c === next || undefined}>
               סט <span className="num">{c + 1}</span>
@@ -62,19 +81,20 @@ export function SetGrid({ rows, columns, next, header = true, labels = true }: P
             const cell = r.cells[c]
             const content = cell ? (
               <>
+                {cell.record && <StampIcon size={12} className="sgrid-rec" />}
                 <span className="sgrid-w">
-                  {cell.record && <StampIcon size={13} className="sgrid-rec" />}
                   {cell.weight === 0 ? (
-                    <span className="sgrid-body">משקל גוף</span>
+                    <span className="sgrid-body">{compact ? 'גוף' : 'משקל גוף'}</span>
                   ) : (
                     <>
                       <span className="num">{fmtNum(cell.weight)}</span>
-                      <span className="sgrid-unit">ק״ג</span>
+                      {!compact && <span className="sgrid-unit">ק״ג</span>}
                     </>
                   )}
                 </span>
                 <span className="sgrid-r">
-                  <span className="num">{cell.reps}</span> חזרות
+                  <span className="num">{cell.reps}</span>
+                  {!compact && ' חזרות'}
                 </span>
               </>
             ) : (
@@ -105,4 +125,5 @@ export function SetGrid({ rows, columns, next, header = true, labels = true }: P
       ))}
     </div>
   )
+  return scrolls ? <div className="sgrid-scroll">{grid}</div> : grid
 }

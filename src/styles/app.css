@@ -596,15 +596,54 @@ button.row:active:not(:disabled) {
 .ex[data-open] {
   outline-color: var(--ink);
 }
+.ex-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: stretch;
+}
+.ex-tile-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding-block: 9px;
+  padding-inline: 14px 0;
+  border-start-start-radius: 18px;
+  border-end-start-radius: 18px;
+}
+.tile-play {
+  position: absolute;
+  inset-inline-end: -5px;
+  bottom: 5px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--on-ink);
+  box-shadow: 0 0 0 2px var(--surface);
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out);
+}
+.tile-play svg {
+  margin-inline-start: 1px;
+}
 .ex-head {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 9px 12px 9px 14px;
+  padding-block: 9px;
+  padding-inline: 12px 12px;
   text-align: start;
-  border-radius: 18px;
+  border-start-end-radius: 18px;
+  border-end-end-radius: 18px;
 }
 .ex-names {
   display: grid;
@@ -771,14 +810,33 @@ button.chip:active {
   color: var(--ink-text);
   font-weight: 600;
 }
+.ex-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
 .ex-note {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  justify-self: start;
+  min-width: 0;
+  min-height: 40px;
   padding: 4px 2px;
   color: var(--text-2);
   font-size: 0.875rem;
+  text-align: start;
+}
+.ex-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  min-height: 40px;
+  padding: 4px 2px;
+  color: var(--ink-text);
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 .wk-foot {
@@ -1614,7 +1672,7 @@ button.chip:active {
 .sgrid {
   display: grid;
   column-gap: 6px;
-  row-gap: 6px;
+  row-gap: 8px;
   align-items: stretch;
 }
 .sgrid-row {
@@ -1705,8 +1763,51 @@ button.sgrid-cell:active {
 .sgrid-cell[data-record] .sgrid-r {
   color: var(--ink-text);
 }
+.sgrid-cell {
+  position: relative;
+}
+/* the record mark sits on the cell's corner like a badge, so it never covers the numbers */
 .sgrid-rec {
-  align-self: center;
+  position: absolute;
+  top: -8px;
+  inset-inline-start: -5px;
+  box-sizing: content-box;
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink-text);
+}
+.sgrid-legend {
+  display: grid;
+  justify-items: start;
+  line-height: 1.15;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--text-3);
+}
+.sgrid-caption {
+  grid-column: 1 / -1;
+  font-size: 0.75rem;
+  color: var(--text-3);
+}
+.sgrid[data-compact] .sgrid-w {
+  font-size: 0.9375rem;
+}
+.sgrid[data-compact] .sgrid-row[data-strong] .sgrid-w {
+  font-size: 1rem;
+}
+.sgrid[data-compact] .sgrid-r {
+  font-size: 0.8125rem;
+}
+.sgrid-scroll {
+  margin-inline: -14px;
+  padding-inline: 14px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.sgrid-scroll::-webkit-scrollbar {
+  display: none;
 }
 .sgrid-empty {
   color: var(--text-3);
@@ -1777,7 +1878,7 @@ button.sgrid-cell:active {
   scroll-margin-top: 16px;
   scroll-margin-bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 16px);
 }
-.ex:has(> .ex-head:active) {
+.ex:has(> .ex-top > button:active) {
   transform: scale(0.985);
 }
 .ex-reveal {
