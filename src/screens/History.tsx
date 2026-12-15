@@ -9,13 +9,15 @@ import { ExerciseTile } from '../components/ExerciseTile'
 import { Sheet } from '../components/Sheet'
 import { SetGrid } from '../components/SetGrid'
 import { SETS_GOAL } from '../data/exercises'
-import { StampIcon } from '../components/StampIcon'
-import { back, go, useRoute, useUi } from '../ui/nav'
+import { TrophyIcon } from '../components/TrophyIcon'
+import { back, go, replace, useRoute } from '../ui/nav'
 import { FeelingPicker } from './FinishSheet'
 
 export function History() {
   const { params } = useRoute()
-  const [tab, setTab] = useState<'workouts' | 'exercises'>(params.get('tab') === 'exercises' ? 'exercises' : 'workouts')
+  // the chosen tab is part of the address, so coming back from an exercise returns to it
+  const tab = params.get('tab') === 'exercises' ? 'exercises' : 'workouts'
+  const setTab = (t: typeof tab) => replace(t === 'exercises' ? '/history?tab=exercises' : '/history')
   return (
     <main className="screen">
       <header className="page-head">
@@ -71,7 +73,7 @@ function WorkoutList() {
                     </span>
                     {recs > 0 && (
                       <span className="rec-pill">
-                        <StampIcon size={15} />
+                        <TrophyIcon size={15} />
                         {recs === 1 ? (
                           'שיא אחד'
                         ) : (
@@ -136,7 +138,6 @@ export function WorkoutDetail({ id }: { id: string }) {
   const custom = useApp((s) => s.customExercises)
   const updateMeta = useApp((s) => s.updateWorkoutMeta)
   const del = useApp((s) => s.deleteWorkout)
-  const ui = useUi()
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [noteOpen, setNoteOpen] = useState(false)
   if (!w) return <main className="screen" />
@@ -192,7 +193,6 @@ export function WorkoutDetail({ id }: { id: string }) {
                           weight: s.weight,
                           reps: s.reps,
                           record: recIds.has(s.id),
-                          onClick: () => ui.set({ setSheet: { exerciseId: e.exerciseId, workoutId: w.id, setId: s.id } }),
                         })),
                       },
                     ]}
@@ -202,7 +202,6 @@ export function WorkoutDetail({ id }: { id: string }) {
             )
           })}
         </ul>
-        <p className="muted small center wd-hint">לחיצה על סט פותחת אותו לעריכה</p>
       </section>
 
       <button className="btn-text-danger center" onClick={() => setConfirmDelete(true)}>

@@ -76,7 +76,7 @@ async function save(p) {
   // link from the open card to the exercise page, and back
   await p.getByRole('button', { name: /^לחיצת רגליים/ }).click()
   await wait(p, 450)
-  await p.getByRole('button', { name: /איך עושים · ההתקדמות/ }).click()
+  await p.getByRole('button', { name: /מידע על התרגיל/ }).click()
   await wait(p, 600)
   ok('open card links to the exercise page', p.url().includes('#/exercise/leg-press'))
   await p.getByRole('button', { name: 'חזרה' }).click()

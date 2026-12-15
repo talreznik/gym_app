@@ -41,7 +41,7 @@ Workout flow
 - While entering a set, show "last workout, set N: reps × weight (date)" — the source must be explicit — and "your record: weight × reps".
 - Record = highest weight ever across all sets; ties broken by most reps at that weight. Beating it triggers a small celebration.
 - Weight 0 shows as "משקל גוף" (bodyweight). Dumbbell weight is per single dumbbell. Units: kg only.
-- Any logged set can be edited or deleted without entering an edit mode. One-off exercises can be added to the current workout only. Doing more than 3 sets is allowed.
+- Any set logged in the current workout can be edited or deleted without entering an edit mode. Once a workout is finished its sets are read-only (its rating and note can still be changed, and the whole workout can be deleted). One-off exercises can be added to the current workout only. Doing more than 3 sets is allowed.
 - Finish: rate "how strong did I feel" (חלשה מאוד, חלשה, רגיל, חזקה, חזקה מאוד), optional free note, and an automatic summary (duration, exercises, sets, records broken). No other ratings.
 
 Program editing
@@ -49,7 +49,7 @@ Program editing
 - Each exercise has a persistent personal note (e.g. "מושב בגובה 4"), editable any time.
 
 Archive and progress
-- All workouts by date (duration, sets, rating, note), each openable and editable/deletable.
+- All workouts by date (duration, sets, rating, note), each openable; the sets are shown read-only, the rating and note can be changed, and the workout can be deleted.
 - Per-exercise page: at the top, a small looping animation of how the exercise is done (on the machine, the working muscles highlighted) beside the muscle map; then history, a graph of the heaviest weight per workout over time, and the record. Every built-in exercise has an animation; a custom exercise shows the muscle map alone.
 
 Exercises (Hebrew name first, English as on the machine sign second)

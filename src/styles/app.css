@@ -937,6 +937,10 @@ button.chip:active {
   display: grid;
   gap: 4px;
 }
+/* room for the line under the number, kept whether or not it is showing */
+.stepper[data-hint] {
+  padding-bottom: 14px;
+}
 .stepper-label {
   text-align: center;
   font-size: 0.875rem;
@@ -1014,9 +1018,15 @@ button.chip:active {
   background: var(--ink-tint);
 }
 .stepper-hint {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(50% + 39px);
+  text-align: center;
   font-size: var(--fs-xs);
+  line-height: 1.2;
   font-weight: 600;
   color: var(--ink-text);
+  pointer-events: none;
 }
 
 .prov {
@@ -1046,8 +1056,14 @@ button.chip:active {
   font-weight: 600;
   white-space: nowrap;
 }
-.prov-icon {
-  color: var(--text-3);
+/* the record trophy: gold with a darker rim, in every theme and whatever ink she chose */
+.trophy {
+  flex: none;
+  fill: var(--gold);
+  stroke: var(--gold-edge);
+}
+.trophy-glint {
+  stroke: var(--gold-glint);
 }
 .prov-new {
   display: inline-block;
@@ -1929,6 +1945,24 @@ button.sgrid-cell:active {
 /* screens: push and pop slide in the reading direction, the tab bar stays put */
 .tabbar {
   view-transition-name: tabbar;
+}
+/*
+  Safari on iPhone misplaces fixed elements in a view transition when the page is scrolled
+  (WebKit bug 285400), so the tab bar jumped. It never moves, so its picture is pinned to the
+  bottom of the screen instead of placed where the browser thinks it was, and only the new
+  state is shown.
+*/
+::view-transition-group(tabbar) {
+  animation: none !important;
+  transform: none !important;
+  inset: auto 0 0 0;
+  margin-inline: auto;
+}
+::view-transition-old(tabbar) {
+  display: none;
+}
+::view-transition-new(tabbar) {
+  animation: none;
 }
 ::view-transition-group(root) {
   animation-duration: 340ms;

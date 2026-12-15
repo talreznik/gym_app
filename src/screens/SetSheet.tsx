@@ -8,7 +8,7 @@ import type { SetEntry } from '../data/types'
 import { ExerciseTile } from '../components/ExerciseTile'
 import { Sheet } from '../components/Sheet'
 import { Stepper } from '../components/Stepper'
-import { StampIcon } from '../components/StampIcon'
+import { TrophyIcon } from '../components/TrophyIcon'
 import { toast } from 'sonner'
 import { useUi } from '../ui/nav'
 import { haptic } from '../ui/haptics'
@@ -121,7 +121,7 @@ function SetForm({ snap, closing }: { snap: Snapshot; closing: boolean }) {
 
   return (
     <div className="setform">
-      <Stepper label="משקל (ק״ג)" value={weight} onChange={setWeight} decimals hint={weight === 0 ? 'משקל גוף' : undefined} />
+      <Stepper label="משקל (ק״ג)" value={weight} onChange={setWeight} decimals hint={weight === 0 ? 'משקל גוף' : ''} />
       <Stepper label="חזרות" value={reps} onChange={setReps} />
 
       <dl className="prov">
@@ -143,7 +143,7 @@ function SetForm({ snap, closing }: { snap: Snapshot; closing: boolean }) {
           {same && <dd className="num">{setText(same.weight, same.reps)}</dd>}
         </div>
         <div className="prov-row">
-          <StampIcon className="prov-icon" />
+          <TrophyIcon className="prov-icon" />
           <dt>
             השיא שלך{record ? ` · ${relDay(record.at)}` : ''}
             {isNewRecord && <span className="prov-new">שיא חדש!</span>}

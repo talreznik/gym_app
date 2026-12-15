@@ -4,10 +4,22 @@ import { create } from 'zustand'
 
 /* Hash routes: #/ · #/history · #/history/:workoutId · #/exercise/:id · #/settings · #/plan */
 
+/** The tab a path belongs to; screens outside the tabs (an exercise page) have none of their own */
+export function tabOf(path: string): string | undefined {
+  if (path === '/') return '/'
+  if (path.startsWith('/history')) return '/history'
+  if (path.startsWith('/settings') || path.startsWith('/plan')) return '/settings'
+  return undefined
+}
+
+type NavState = { depth?: number; tab?: string } | null
+const navState = () => window.history.state as NavState
+
 function read() {
   const h = window.location.hash.replace(/^#/, '') || '/'
   const [path, query = ''] = h.split('?')
-  return { path, params: new URLSearchParams(query) }
+  // a screen outside the tabs keeps the tab it was opened from (an exercise from history stays under history)
+  return { path, params: new URLSearchParams(query), tab: tabOf(path) ?? navState()?.tab ?? '/' }
 }
 
 let snapshot = read()
@@ -63,14 +75,15 @@ window.addEventListener('popstate', () => {
   }
 })
 
-const depth = () => (window.history.state as { depth?: number } | null)?.depth ?? 0
+const depth = () => navState()?.depth ?? 0
 
 export function go(path: string, kind: Kind = 'push') {
   if ('#' + path === key()) return
   scrolls.set(key(), window.scrollY)
+  const from = snapshot.tab
   withTransition(kind, () => {
     if (kind === 'tab') window.history.replaceState({ depth: 0 }, '', '#' + path)
-    else window.history.pushState({ depth: depth() + 1 }, '', '#' + path)
+    else window.history.pushState({ depth: depth() + 1, tab: from }, '', '#' + path)
     flushSync(emit)
     window.scrollTo(0, 0)
   })
@@ -94,6 +107,13 @@ export function back(fallback = '/') {
       restoreScroll()
     })
   }
+}
+
+/** Change the address of the screen in place, with no new history entry and no transition (a tab inside a screen) */
+export function replace(path: string) {
+  if ('#' + path === key()) return
+  window.history.replaceState(navState(), '', '#' + path)
+  emit()
 }
 
 /* Transient UI state: which exercise is open, which sheet is up */

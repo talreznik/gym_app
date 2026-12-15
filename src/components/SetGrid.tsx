@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { fmtNum } from '../data/format'
-import { StampIcon } from './StampIcon'
+import { TrophyIcon } from './TrophyIcon'
 
 export interface GridCell {
   weight: number
@@ -81,7 +81,7 @@ export function SetGrid({ rows, columns, next, header = true, labels = true }: P
             const cell = r.cells[c]
             const content = cell ? (
               <>
-                {cell.record && <StampIcon size={12} className="sgrid-rec" />}
+                {cell.record && <TrophyIcon size={12} className="sgrid-rec" />}
                 <span className="sgrid-w">
                   {cell.weight === 0 ? (
                     <span className="sgrid-body">{compact ? 'גוף' : 'משקל גוף'}</span>

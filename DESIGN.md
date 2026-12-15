@@ -152,7 +152,7 @@ Restrained: tinted paper neutrals plus one committed ink that does every real jo
 - **Danger** (oklch(0.52 0.18 25)): delete and cancel only.
 
 ### Named Rules
-**The One Ink Rule.** Colour does a job or it is not there. A second accent is never added; state colour beyond danger is not used.
+**The One Ink Rule.** Colour does a job or it is not there. A second accent is never added; state colour beyond danger is not used. The one exception, asked for by the owner: the small record mark is a gold trophy (`--gold`, `--gold-edge` rim so it holds its shape on white paper), the same in both themes and whatever ink she picks. The big record stamps stay in her ink.
 
 **The Paper Stamp Rule.** Stamps keep light paper and the light-mode ink in both themes; they are physical objects on the page, not themed surfaces.
 
@@ -189,11 +189,11 @@ Rounded, friendly corners: 18px cards, 26px sheet tops, 26px bottom corners on t
 **Primary button:** ink fill, on-ink label, 58px, scales to 0.97 on press, ink-press while held.
 **Quiet button:** surface with a 1px strong hairline, ink label.
 **Exercise card:** muscle tile, Hebrew name, English machine name, note, three set squares or a done check. The whole card scales to 0.985 on press; the open card gets a 2px ink outline and expands with a height animation (300ms strong ease-out).
-**Set grid:** fixed columns per set; today's row on sunk paper, last time's row plain, the next set's column tinted with ink; record cells in ink with a small stamp mark; a freshly logged cell settles in after the sheet closes.
+**Set grid:** fixed columns per set; today's row on sunk paper, last time's row plain, the next set's column tinted with ink; record cells in ink with a small gold trophy in the corner; a freshly logged cell settles in after the sheet closes.
 **Stepper:** 68px +/− squircles; hold repeats and accelerates; the number rolls; tapping it opens the numeric keypad.
 **Sheet:** Base UI Drawer from the bottom, iOS drawer curve, swipe to dismiss.
 **Stamp (signature):** perforated paper, ink frame, muscle figure, exercise name, denomination; sizes sm / md / lg; the celebration presses a large one onto the screen with a short spring.
-**Tab bar:** three tabs, surface background, ink for the current tab; it stays still during screen transitions.
+**Tab bar:** three tabs, surface background, ink for the current tab; an exercise page keeps the tab it was opened from (history or workout). It stays still during screen transitions: its transition picture is pinned to the bottom of the screen, because Safari on iPhone misplaces fixed elements in view transitions on a scrolled page.
 **Exercise motion:** at the top of the exercise page, beside the muscle map in one card: a jointed figure in figure grey doing the movement on its machine, drawn in line. The working muscles are ink, the helping ones ink wash, the far-side limbs a darker grey, and a near limb gets a thin page-coloured outline where it crosses the body. One rep loops slowly (out 42%, hold, back 42%, hold, eased); with reduced motion the start and end poses sit side by side. Drawn from joint angles and two-bone IK in `src/data/motion/` (rig plus one file per body area); review every frame at `#/dev/motion?strip=` on the dev server.
 
 ## Do's and Don'ts

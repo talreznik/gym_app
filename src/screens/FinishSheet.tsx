@@ -4,7 +4,7 @@ import { STALE_MS, durationMinutes, recordsInWorkout, totalSets } from '../data/
 import { exerciseById, useActiveWorkout, useApp } from '../data/store'
 import { FEELINGS, type Feeling, type Workout } from '../data/types'
 import { Sheet } from '../components/Sheet'
-import { StampIcon } from '../components/StampIcon'
+import { TrophyIcon } from '../components/TrophyIcon'
 import { go, useUi, withTransition } from '../ui/nav'
 import { haptic } from '../ui/haptics'
 
@@ -107,7 +107,7 @@ function FinishForm({ w, closing }: { w: Workout; closing: boolean }) {
 
       {records.length > 0 && (
         <div className="finish-recs">
-          <StampIcon size={22} />
+          <TrophyIcon size={22} />
           <p>
             {records.length === 1 ? 'שברת שיא ב' : `שברת ${records.length} שיאים: `}
             {records.map((r) => exerciseById(r.exerciseId, custom).name).join(', ')}

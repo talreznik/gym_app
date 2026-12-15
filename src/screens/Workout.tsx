@@ -109,7 +109,7 @@ const ExerciseRow = memo(function ExerciseRow({ ex, workout, open }: { ex: Exerc
         <button
           className="ex-tile-btn"
           onClick={open ? showExercise : toggle}
-          aria-label={open ? `איך עושים ${ex.name}, והגרף` : undefined}
+          aria-label={open ? `מידע על ${ex.name}` : undefined}
           aria-hidden={open ? undefined : true}
           tabIndex={open ? 0 : -1}
         >
@@ -161,7 +161,8 @@ const ExerciseRow = memo(function ExerciseRow({ ex, workout, open }: { ex: Exerc
             }}
             exit={{ height: 0, opacity: 0, transition: { height: { duration: 0.24, ease: EASE }, opacity: { duration: 0.12 } } }}
             onAnimationComplete={() => {
-              if (open) liRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+              // runs for the closing card too (with its old props), so ask the store which card is open now
+              if (useUi.getState().openExercise === ex.id) liRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
             }}
           >
             <div className="ex-body">
@@ -201,7 +202,7 @@ const ExerciseRow = memo(function ExerciseRow({ ex, workout, open }: { ex: Exerc
                   {note ? note : 'הוספת הערה'}
                 </button>
                 <button className="ex-more" onClick={showExercise}>
-                  איך עושים · ההתקדמות
+                  מידע על התרגיל
                   <ChevronLeft size={16} />
                 </button>
               </div>

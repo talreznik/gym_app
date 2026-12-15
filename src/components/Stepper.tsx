@@ -11,6 +11,7 @@ interface Props {
   step?: number
   min?: number
   decimals?: boolean
+  /** a short line under the number; passing it at all (even empty) keeps room for it, so nothing moves when it changes */
   hint?: string
 }
 
@@ -95,7 +96,7 @@ export function Stepper({ label, value, onChange, step = 1, min = 0, decimals = 
 
   const id = `stepper-${label.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/-$/, '')}`
   return (
-    <div className="stepper">
+    <div className="stepper" data-hint={hint !== undefined || undefined}>
       <label className="stepper-label" htmlFor={id}>
         {label}
       </label>
