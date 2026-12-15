@@ -1,4 +1,5 @@
 import { ExerciseMotion, ExerciseMotionFrame } from '../components/ExerciseMotion'
+import { BANK } from '../data/exercises'
 import { MOTIONS } from '../data/motions'
 
 /**
@@ -6,11 +7,23 @@ import { MOTIONS } from '../data/motions'
  *   #/dev/motion            every motion, animated
  *   #/dev/motion?t=0.5      every motion, frozen at one moment
  *   #/dev/motion?strip=a,b  one row per motion, five moments from start to end
+ *   #/dev/motion?grid       every exercise, animated, small, with its Hebrew name (for showing the set)
  */
 export function MotionLab() {
   const q = new URLSearchParams(window.location.hash.split('?')[1] ?? '')
   const frozen = q.get('t')
   const strip = q.get('strip')
+  if (q.has('grid'))
+    return (
+      <main className="motion-grid">
+        {BANK.filter((ex) => MOTIONS[ex.id]).map((ex) => (
+          <figure key={ex.id} className="card motion-grid-cell">
+            <ExerciseMotion id={ex.id} name={ex.name} />
+            <figcaption>{ex.name}</figcaption>
+          </figure>
+        ))}
+      </main>
+    )
   if (strip !== null) {
     const ids = strip ? strip.split(',') : Object.keys(MOTIONS)
     return (
