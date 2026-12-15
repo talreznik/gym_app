@@ -194,6 +194,7 @@ Rounded, friendly corners: 18px cards, 26px sheet tops, 26px bottom corners on t
 **Sheet:** Base UI Drawer from the bottom, iOS drawer curve, swipe to dismiss.
 **Stamp (signature):** perforated paper, ink frame, muscle figure, exercise name, denomination; sizes sm / md / lg; the celebration presses a large one onto the screen with a short spring.
 **Tab bar:** three tabs, surface background, ink for the current tab; it stays still during screen transitions.
+**Exercise motion:** at the top of the exercise page, beside the muscle map in one card: a jointed figure in figure grey doing the movement on its machine, drawn in line. The working muscles are ink, the helping ones ink wash, the far-side limbs a darker grey, and a near limb gets a thin page-coloured outline where it crosses the body. One rep loops slowly (out 42%, hold, back 42%, hold, eased); with reduced motion the start and end poses sit side by side. Drawn from joint angles and two-bone IK in `src/data/motion/` (rig plus one file per body area); review every frame at `#/dev/motion?strip=` on the dev server.
 
 ## Do's and Don'ts
 

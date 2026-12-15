@@ -46,26 +46,23 @@ export function ExerciseDetail({ id }: { id: string }) {
         </div>
       </header>
 
-      {hasMotion(id) && (
-        <section className="card motion-card" aria-label="כך עושים את התרגיל">
-          <ExerciseMotion id={id} name={ex.name} />
-        </section>
-      )}
-
-      <section className="card anatomy" aria-label="השרירים שהתרגיל מפעיל">
-        <div className="anatomy-figs">
-          {(showFront || !showBack) && (
-            <figure>
-              <MuscleFigure view="front" primary={ex.primary} secondary={ex.secondary} />
-              <figcaption>מלפנים</figcaption>
-            </figure>
-          )}
-          {showBack && (
-            <figure>
-              <MuscleFigure view="back" primary={ex.primary} secondary={ex.secondary} />
-              <figcaption>מאחור</figcaption>
-            </figure>
-          )}
+      <section className="card anatomy" aria-label="כך עושים את התרגיל ואילו שרירים הוא מפעיל">
+        <div className={hasMotion(id) ? 'visuals' : 'visuals visuals-solo'}>
+          {hasMotion(id) && <ExerciseMotion id={id} name={ex.name} />}
+          <div className="anatomy-figs">
+            {(showFront || !showBack) && (
+              <figure>
+                <MuscleFigure view="front" primary={ex.primary} secondary={ex.secondary} />
+                <figcaption>מלפנים</figcaption>
+              </figure>
+            )}
+            {showBack && (
+              <figure>
+                <MuscleFigure view="back" primary={ex.primary} secondary={ex.secondary} />
+                <figcaption>מאחור</figcaption>
+              </figure>
+            )}
+          </div>
         </div>
         <dl className="anatomy-legend">
           <div>

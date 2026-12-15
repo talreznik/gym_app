@@ -50,7 +50,7 @@ Program editing
 
 Archive and progress
 - All workouts by date (duration, sets, rating, note), each openable and editable/deletable.
-- Per-exercise page: history, a graph of the heaviest weight per workout over time, and the record.
+- Per-exercise page: at the top, a small looping animation of how the exercise is done (on the machine, the working muscles highlighted) beside the muscle map; then history, a graph of the heaviest weight per workout over time, and the record. Every built-in exercise has an animation; a custom exercise shows the muscle map alone.
 
 Exercises (Hebrew name first, English as on the machine sign second)
 1. כפיפת מרפקים עם משקולות — Dumbbell Bicep Curl

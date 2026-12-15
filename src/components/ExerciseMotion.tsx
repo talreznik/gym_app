@@ -6,6 +6,7 @@ const FILL: Record<Tone, string> = {
   far: 'var(--line-strong)',
   work: 'var(--ink)',
   help: 'var(--ink-wash)',
+  gap: 'var(--surface)',
 }
 
 /** One repetition: out, a short hold, back, a short hold */
@@ -50,10 +51,25 @@ function Draw({ m, t, label }: { m: Motion; t: number; label?: string }) {
           case 'bell':
             return (
               <g key={i}>
-                <circle cx={p.c[0]} cy={p.c[1]} r={6} fill="var(--surface)" stroke="var(--text-3)" strokeWidth={2.5} />
+                <circle cx={p.c[0]} cy={p.c[1]} r={p.r ?? 6} fill="var(--surface)" stroke="var(--text-3)" strokeWidth={2.5} />
                 <circle cx={p.c[0]} cy={p.c[1]} r={2} fill="var(--text-3)" />
               </g>
             )
+          case 'db': {
+            // handle, and a plate square across it at each end
+            const dx = p.b[0] - p.a[0]
+            const dy = p.b[1] - p.a[1]
+            const l = Math.hypot(dx, dy) || 1
+            const nx = (-dy / l) * 5.5
+            const ny = (dx / l) * 5.5
+            const plate = (q: [number, number]) => `M${q[0] - nx} ${q[1] - ny} L${q[0] + nx} ${q[1] + ny}`
+            return (
+              <g key={i} stroke="var(--text-3)" strokeLinecap="round">
+                <line x1={p.a[0]} y1={p.a[1]} x2={p.b[0]} y2={p.b[1]} strokeWidth={2.5} />
+                <path d={plate(p.a) + plate(p.b)} strokeWidth={5} />
+              </g>
+            )
+          }
           case 'pad':
             return <path key={i} d={p.d} fill="none" stroke="var(--line-strong)" strokeWidth={6} strokeLinecap="round" />
         }

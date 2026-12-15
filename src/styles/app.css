@@ -1422,14 +1422,26 @@ button.chip:active {
 /* ───────── Exercise page ───────── */
 
 .anatomy {
-  padding: 16px 16px 14px;
+  padding: 12px 12px 14px;
   margin-bottom: 12px;
   --mf-gap: var(--surface);
+}
+/* the movement and the muscle map, side by side */
+.visuals {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+/* the muscle map keeps its size; the movement takes the rest of the row */
+.visuals > .anatomy-figs {
+  padding-inline-start: 12px;
+  border-inline-start: 1px solid var(--line);
 }
 .anatomy-figs {
   display: flex;
   justify-content: center;
-  gap: 28px;
+  gap: 12px;
 }
 .anatomy-figs figure {
   margin: 0;
@@ -1438,8 +1450,15 @@ button.chip:active {
   gap: 4px;
 }
 .anatomy-figs .mf {
-  height: 210px;
+  height: 150px;
   width: auto;
+}
+.visuals-solo {
+  grid-template-columns: 1fr;
+}
+.visuals-solo .anatomy-figs {
+  gap: 24px;
+  border: 0;
 }
 .anatomy-figs figcaption {
   font-size: 0.75rem;
@@ -1448,7 +1467,7 @@ button.chip:active {
 .anatomy-legend {
   display: grid;
   gap: 8px;
-  margin: 14px 0 0;
+  margin: 12px 4px 0;
   padding-top: 12px;
   border-top: 1px solid var(--line);
 }
@@ -2110,25 +2129,20 @@ html[data-nav='fade']::view-transition-new(root) {
 
 /* ───────── Exercise motion ───────── */
 
-.motion-card {
-  margin-bottom: 12px;
-  padding: 10px 12px 6px;
-  --mf-gap: var(--surface);
-}
 .motion {
   display: flex;
   justify-content: center;
-  gap: 8px;
+  gap: 4px;
+  min-width: 0;
 }
 .motion-svg {
   display: block;
   width: 100%;
-  max-width: 300px;
-  height: 230px;
+  height: 172px;
 }
 .motion[data-reduced] .motion-svg {
   width: 50%;
-  height: 190px;
+  height: 120px;
 }
 
 /* design review only */
@@ -2146,4 +2160,26 @@ html[data-nav='fade']::view-transition-new(root) {
   text-align: center;
   font-size: 13px;
   color: var(--text-3);
+}
+.motion-strip {
+  direction: ltr;
+  display: grid;
+  gap: 10px;
+  padding: 10px;
+}
+.motion-strip-row {
+  display: grid;
+  grid-template-columns: 110px repeat(5, 190px);
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+}
+.motion-strip-row h2 {
+  font-size: 12px;
+  font-weight: 600;
+  direction: ltr;
+}
+.motion-strip-row .motion-svg {
+  height: 172px;
+  outline: 1px dashed var(--line);
 }
