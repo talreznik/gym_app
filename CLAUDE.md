@@ -23,4 +23,4 @@
 
 ## Commands
 
-- `npm run dev`, `npm run preview` (build + local Worker), `npm run typecheck`, `npm run format`, `npm run e2e` (against `npm run preview`, 48 checks in three suites)
+- `npm run dev`, `npm run preview` (build + local Worker), `npm run typecheck`, `npm run format`, `npm run e2e` (against `npm run preview`, 58 checks in four suites)

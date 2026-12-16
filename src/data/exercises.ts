@@ -65,6 +65,8 @@ export const BANK: ExerciseDef[] = [
   ex('seated-row', 'חתירה בישיבה', 'Seated Row', 'back', ['upperBack', 'lats'], ['biceps', 'shoulders'], 'back', 'upper'),
   ex('chest-press-machine', 'לחיצת חזה במכונה', 'Chest Press', 'chest', ['chest'], ['shoulders', 'triceps'], 'front', 'upper'),
   ex('back-extension', 'פשיטת גב', 'Back Extension', 'back', ['lowerBack'], ['glutes', 'hamstrings'], 'back', 'upper'),
+  ex('ab-crunch-machine', 'כפיפות בטן במכונה', 'Abdominal Crunch', 'core', ['abs'], ['obliques'], 'front', 'upper'),
+  ex('db-overhead-tricep', 'פשיטת מרפקים עם משקולות', 'Dumbbell Overhead Tricep Extension', 'arms', ['triceps'], [], 'back', 'upper'),
 
   // more to choose from
   ex('pec-deck', 'פרפר במכונה', 'Pec Deck', 'chest', ['chest'], ['shoulders'], 'front', 'upper'),
@@ -83,7 +85,6 @@ export const BANK: ExerciseDef[] = [
   ex('cable-curl', 'כפיפת מרפקים בכבל', 'Cable Curl', 'arms', ['biceps'], ['forearms'], 'front', 'upper'),
   ex('overhead-tricep', 'פשיטת מרפקים מעל הראש', 'Overhead Tricep Extension', 'arms', ['triceps'], [], 'back', 'upper'),
   ex('assisted-dip', 'מקבילים בסיוע מכונה', 'Assisted Dip', 'arms', ['triceps'], ['chest', 'shoulders'], 'back', 'upper'),
-  ex('ab-crunch-machine', 'כפיפות בטן במכונה', 'Abdominal Crunch', 'core', ['abs'], ['obliques'], 'front', 'upper'),
   ex('crunch', 'כפיפות בטן', 'Crunch', 'core', ['abs'], [], 'front', 'upper'),
   ex('leg-raise', 'הרמות רגליים', 'Captain’s Chair Leg Raise', 'core', ['abs'], ['obliques'], 'front', 'upper'),
   ex('lying-leg-curl', 'כפיפת ברכיים בשכיבה', 'Lying Leg Curl', 'legs', ['hamstrings'], ['calves'], 'back', 'lower'),
@@ -96,7 +97,7 @@ export const BANK: ExerciseDef[] = [
   ex('rdl', 'דדליפט רומני', 'Romanian Deadlift', 'glutes', ['hamstrings', 'glutes'], ['lowerBack'], 'back', 'lower'),
 ]
 
-/** Her program, in the order she gave it */
+/** Her program, in the order she gave it (the last two were added later, so a saved plan gets them in the store's v2 migration) */
 export const DEFAULT_PLAN: string[] = [
   'db-bicep-curl',
   'db-lateral-raise',
@@ -112,6 +113,8 @@ export const DEFAULT_PLAN: string[] = [
   'seated-row',
   'chest-press-machine',
   'back-extension',
+  'ab-crunch-machine',
+  'db-overhead-tricep',
 ]
 
 export const SETS_GOAL = 3

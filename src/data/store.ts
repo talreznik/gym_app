@@ -76,6 +76,22 @@ const storage: StateStorage = DEMO
     }
 
 export const STORE_KEY = 'ima-hazaka'
+/** Version of the saved data; bump it with a step in migrateState */
+export const STORE_VERSION = 2
+
+/**
+ * Brings data saved by an older version up to date, keeping everything in it.
+ * Runs when the phone loads its saved data and when a backup is restored.
+ */
+export function migrateState(state: AppState, from: number): AppState {
+  let s = state
+  // v2: two exercises she does were missing from her program; they go at the end, unless she already added them
+  if (from < 2 && Array.isArray(s.plan)) {
+    const missing = ['ab-crunch-machine', 'db-overhead-tricep'].filter((id) => !s.plan.includes(id))
+    s = { ...s, plan: [...s.plan, ...missing] }
+  }
+  return s
+}
 
 export const useApp = create<AppState & Actions>()(
   persist(
@@ -187,7 +203,7 @@ export const useApp = create<AppState & Actions>()(
     }),
     {
       name: STORE_KEY,
-      version: 1,
+      version: STORE_VERSION,
       storage: createJSONStorage(() => storage),
       partialize: (s): AppState => ({
         customExercises: s.customExercises,
@@ -198,8 +214,8 @@ export const useApp = create<AppState & Actions>()(
         settings: s.settings,
         backupCode: s.backupCode,
       }),
-      // Future schema changes add a step here; her saved data must always load.
-      migrate: (persisted) => persisted as AppState,
+      // Her saved data must always load: every change adds a step to migrateState.
+      migrate: (persisted, version) => migrateState(persisted as AppState, version),
     },
   ),
 )

@@ -4,7 +4,7 @@
 */
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { DEMO, dataOf, useApp, type AppState } from './store'
+import { DEMO, STORE_VERSION, dataOf, migrateState, useApp, type AppState } from './store'
 
 export const BACKUP_VERSION = 1
 
@@ -28,7 +28,8 @@ export const normalizeCode = (raw: string) => raw.toUpperCase().replace(/[^A-Z0-
 const url = (code: string) => `/api/backup/${code}`
 
 async function upload(state: AppState) {
-  const body = JSON.stringify({ v: BACKUP_VERSION, savedAt: Date.now(), state: dataOf(state) })
+  // sv: the data's version, so a restore can bring an older backup up to date
+  const body = JSON.stringify({ v: BACKUP_VERSION, sv: STORE_VERSION, savedAt: Date.now(), state: dataOf(state) })
   const res = await fetch(url(state.backupCode), {
     method: 'PUT',
     headers: { 'content-type': 'application/json' },
@@ -92,7 +93,8 @@ export async function fetchBackup(code: string): Promise<AppState> {
   }
   if (res.status === 404) throw new Error('notfound')
   if (!res.ok) throw new Error('network')
-  const data = (await res.json()) as { v: number; state: AppState }
+  const data = (await res.json()) as { v: number; sv?: number; state: AppState }
   if (!data?.state || !Array.isArray(data.state.workouts)) throw new Error('notfound')
-  return { ...data.state, backupCode: code }
+  // backups from before sv was added hold version 1 data
+  return { ...migrateState(data.state, data.sv ?? 1), backupCode: code }
 }

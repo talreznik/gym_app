@@ -129,6 +129,31 @@ export const ARMS: Record<string, Motion> = {
     },
   },
 
+  /* Seen from behind: a dumbbell in each hand overhead (seen end on); both lower behind the head and press back up */
+  'db-overhead-tricep': {
+    viewBox: '50 0 120 204',
+    period: 3.4,
+    draw: (t) => {
+      const fr = frontFrame([110, 118])
+      const cx = fr.pelvis[0]
+      const phi = rad(lerp(150, 0, t)) // forearm, from down behind the head to straight up
+      const arms = [1, -1].map((side, i) => {
+        const s = fr.shoulders[i]
+        const e: P = [cx + side * 18, s[1] - 28]
+        // lowered, the hands come in behind the head; pressed up, they sit over the elbows
+        const h: P = [cx + side * lerp(10, 16, t), e[1] - 25 * Math.cos(phi)]
+        return { s, e, h }
+      })
+      return [
+        gear('M50 203 H170'),
+        ...standingLegs(fr),
+        ...frontTorso(fr),
+        ...arms.flatMap(({ s, e }) => [limb(s, e, B.w.upperArm + 3, 'gap'), limb(s, e, B.w.upperArm, 'work')]),
+        ...arms.flatMap(({ e, h }) => [limb(e, h, B.w.forearm + 3, 'gap'), limb(e, h, B.w.forearm), bell(h)]),
+      ]
+    },
+  },
+
   /* Kneeling on the assist pad, hands on the bars: the body lowers as the elbows bend back, then presses up */
   'assisted-dip': {
     viewBox: '20 14 164 186',

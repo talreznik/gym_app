@@ -11,7 +11,7 @@
     "typecheck": "tsc -b && tsc -p worker",
     "lint": "oxlint",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"worker/**/*.ts\"",
-    "e2e": "node scripts/e2e.cjs && node scripts/e2e-fixes.cjs && node scripts/e2e-round2.cjs"
+    "e2e": "node scripts/e2e.cjs && node scripts/e2e-fixes.cjs && node scripts/e2e-round2.cjs && node scripts/e2e-plan.cjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

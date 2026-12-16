@@ -78,7 +78,7 @@ export const CORE: Record<string, Motion> = {
     },
   },
 
-  /* Seated, hands on the handles beside the head: the chest curls down toward the hips, the hips stay put */
+  /* Seated, hands on the handles in front of the chin (as on her machine's sign): the chest curls down toward the hips, the hips stay put */
   'ab-crunch-machine': {
     viewBox: '24 28 160 172',
     period: 3.6,
@@ -89,7 +89,7 @@ export const CORE: Record<string, Motion> = {
       const s = shoulderOf(mid, top)
       const u = norm(sub(top, mid))
       const n = frontOf(top, mid)
-      const h = add(s, add(scale(n, 5), scale(u, 15)))
+      const h = add(s, add(scale(n, 10), scale(u, 11)))
       const e = ik(s, h, B.upperArm, B.forearm, 1)
       const pivot = add(mid, scale(n, -17))
       const knee = polar(hip, 84, B.thigh)

@@ -34,7 +34,7 @@ Built for one person and one program: no accounts, no social feed, no plans to b
 
 Workout flow
 - Explicit "start workout" and "finish workout" buttons. A workout left open is offered for closing the next time she opens the app. An accidental workout can be cancelled (with confirmation).
-- One fixed program, currently 14 exercises (list below), each with a goal of 3 sets. Reps target is "close to failure" and is NOT tracked as a goal.
+- One fixed program, currently 16 exercises (list below), each with a goal of 3 sets. Reps target is "close to failure" and is NOT tracked as a goal.
 - She chooses the exercise freely; the chosen one becomes "now" and is clearly highlighted.
 - "עשיתי סט" (I did a set) opens weight + reps entry: big +/− buttons in steps of 1, plus direct keyboard entry (decimals such as 2.5 allowed). Reps default to 0.
 - Default weight for set N = weight of set N in the most recent earlier workout that included this exercise (skipping workouts where she did not do it). If that workout had no set N, use her previous set from today. First time ever: 0.
@@ -67,6 +67,10 @@ Exercises (Hebrew name first, English as on the machine sign second)
 12. חתירה בישיבה — Seated Row (machine)
 13. לחיצת חזה במכונה — Chest Press (machine)
 14. פשיטת גב — Back Extension (currently bodyweight)
+15. כפיפות בטן במכונה — Abdominal Crunch (machine: seated, hands on the handles in front of the chin)
+16. פשיטת מרפקים עם משקולות — Dumbbell Overhead Tricep Extension (standing, a dumbbell in each hand, lowered behind the head and pressed back up)
+
+The last two were added after she started using the app; a phone that saved the 14-exercise program gets them at the end of it (store v2 migration, also applied when an older backup is restored), unless she already added them.
 
 Explicitly not wanted: rest timer, reps targets, accounts/login, data access for anyone else.
 
